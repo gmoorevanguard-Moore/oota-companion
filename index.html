@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Out of the Abyss - DM Companion (Ch 1-3)</title>
+<style>
+/* ========== RESET & BASE ========== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a2e;--surface:#16213e;--surface2:#0f3460;--accent:#e94560;--purple:#533483;
+  --text:#e0e0e0;--text-muted:#8899aa;--green:#2ecc71;--yellow:#f1c40f;--orange:#e67e22;
+  --red:#e74c3c;--blue:#3498db;--dark-green:#1a4a2e;--border:#2a3a5e;
+  --radius:6px;--gap:8px;
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.5;min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+button{cursor:pointer;font:inherit;border:none;border-radius:var(--radius);padding:4px 10px;background:var(--surface2);color:var(--text);transition:background .15s}
+button:hover{background:var(--purple)}
+button:active{transform:scale(.97)}
+input,textarea,select{font:inherit;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px}
+textarea{resize:vertical}
+input[type=number]{width:60px;text-align:center}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+details{margin-bottom:6px}
+details>summary{cursor:pointer;padding:8px 12px;background:var(--surface);border-radius:var(--radius);font-weight:600;color:var(--purple);user-select:none;list-style:none}
+details>summary::before{content:'▸ ';transition:transform .2s}
+details[open]>summary::before{content:'▾ '}
+details>summary:hover{background:var(--surface2)}
+details .detail-body{padding:10px 12px;border-left:2px solid var(--purple)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:4px 8px;border:1px solid var(--border);text-align:left}
+th{background:var(--surface2);color:var(--purple);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ========== LAYOUT ========== */
+#app{max-width:960px;margin:0 auto;padding-bottom:60px}
+.tab-nav{display:flex;gap:2px;background:var(--surface);padding:4px;border-radius:var(--radius);position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:60px;padding:8px 4px;text-align:center;font-weight:700;font-size:.85rem;border-radius:var(--radius);background:transparent;color:var(--text-muted)}
+.tab-btn.active{background:var(--purple);color:#fff}
+.tab-content{display:none;padding:8px}
+.tab-content.active{display:block}
+
+/* ========== STATUS BAR ========== */
+#status-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;background:var(--surface);border-bottom:2px solid var(--purple);position:sticky;top:42px;z-index:99}
+.sb-item{display:flex;align-items:center;gap:4px;padding:2px 8px;background:var(--surface2);border-radius:var(--radius);font-size:.85rem;font-weight:600;white-space:nowrap}
+.sb-item .label{color:var(--text-muted);font-weight:400}
+.sb-btn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;padding:0;border-radius:50%;background:var(--border)}
+.sb-btn:hover{background:var(--purple)}
+
+.pursuit-0{color:var(--green)}.pursuit-1,.pursuit-2,.pursuit-3{color:var(--yellow)}.pursuit-4{color:var(--orange)}.pursuit-5{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ========== SECTIONS ========== */
+.section-title{color:var(--purple);font-size:1.1rem;font-weight:700;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--purple)}
+.section-title2{color:var(--accent);font-size:1rem;font-weight:600;margin:12px 0 6px}
+.card{background:var(--surface);border-radius:var(--radius);padding:10px;margin-bottom:8px;border-left:3px solid var(--border)}
+.card.green{border-left-color:var(--green)}.card.red{border-left-color:var(--red)}.card.yellow{border-left-color:var(--yellow)}.card.purple-border{border-left-color:var(--purple)}
+
+/* ========== CHECKLIST ========== */
+.checklist-item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:var(--radius);transition:background .15s}
+.checklist-item:hover{background:rgba(255,255,255,.03)}
+.checklist-item.checked{background:rgba(46,204,113,.08);text-decoration:line-through;color:var(--text-muted)}
+.checklist-item label{cursor:pointer;flex:1}
+
+/* ========== ENCOUNTER RESULT ========== */
+.encounter-result{background:var(--surface2);border:2px solid var(--accent);border-radius:var(--radius);padding:12px;margin-top:10px}
+.encounter-result h3{color:var(--accent);margin-bottom:6px}
+.roll-badge{display:inline-block;background:var(--purple);color:#fff;padding:2px 8px;border-radius:12px;font-weight:700;font-size:.85rem;margin-right:4px}
+
+/* ========== NPC CARDS ========== */
+.npc-card{margin-bottom:8px}
+.npc-header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+.npc-name{font-weight:700;font-size:1rem}
+.npc-race{color:var(--text-muted);font-size:.85rem}
+.npc-badge{font-size:.7rem;padding:2px 6px;border-radius:10px;font-weight:700;text-transform:uppercase}
+.badge-killed{background:var(--red);color:#fff}
+.badge-alive{background:var(--green);color:#000}
+.npc-row{font-size:.9rem;margin:2px 0}
+.npc-row b{color:var(--purple)}
+.secret-toggle{cursor:pointer;color:var(--accent);font-size:.85rem;font-weight:600;user-select:none}
+.secret-content{display:none;background:rgba(233,69,96,.1);padding:6px 10px;border-radius:var(--radius);margin-top:4px;font-size:.9rem;border-left:3px solid var(--accent)}
+.secret-content.open{display:block}
+.npc-card.dead-card{opacity:.5;filter:grayscale(.5)}
+
+/* ========== HP TRACKER ========== */
+.hp-tracker{display:flex;align-items:center;gap:4px;font-size:.9rem}
+.hp-tracker input{width:40px;text-align:center}
+
+/* ========== DICE ========== */
+.dice-bar{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.dice-btn{background:var(--purple);color:#fff;font-weight:700;padding:6px 12px}
+.dice-result{font-size:1.5rem;font-weight:700;color:var(--accent);margin:4px 0}
+.dice-history{font-size:.8rem;color:var(--text-muted)}
+
+/* ========== TRACKERS ========== */
+.pursuit-display{font-size:4rem;font-weight:900;text-align:center;margin:10px 0}
+.ration-grid{overflow-x:auto}
+.ration-grid table{font-size:.75rem}
+.ration-grid td,.ration-grid th{padding:2px 4px;text-align:center;white-space:nowrap}
+.march-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.init-entry{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:var(--radius);background:var(--surface)}
+.init-entry.current-turn{background:var(--surface2);border-left:3px solid var(--accent)}
+.init-entry .init-val{font-weight:700;font-size:1.1rem;color:var(--accent);min-width:30px}
+
+/* ========== NOTES ========== */
+.notes-textarea{width:100%;min-height:300px;font-family:monospace;font-size:.9rem;padding:10px}
+.timestamp{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+
+/* ========== FOOTER ========== */
+.app-footer{text-align:center;padding:20px;border-top:1px solid var(--border);margin-top:20px;font-size:.8rem;color:var(--text-muted)}
+.footer-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.danger-btn{background:var(--red);color:#fff}
+.danger-btn:hover{background:#c0392b}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:600px){
+  html{font-size:13px}
+  .tab-btn{font-size:.75rem;padding:6px 2px}
+  #status-bar{font-size:.8rem}
+  .march-grid{grid-template-columns:1fr}
+  .pursuit-display{font-size:3rem}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TAB NAV -->
+<nav class="tab-nav" id="tab-nav">
+  <button class="tab-btn active" data-tab="run">RUN</button>
+  <button class="tab-btn" data-tab="chapter">CHAPTER GUIDE</button>
+  <button class="tab-btn" data-tab="npcs">NPCs</button>
+  <button class="tab-btn" data-tab="trackers">TRACKERS</button>
+  <button class="tab-btn" data-tab="reference">REFERENCE</button>
+  <button class="tab-btn" data-tab="notes">NOTES</button>
+</nav>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <div class="sb-item">
+    <span class="label">Day</span>
+    <button class="sb-btn" onclick="adjustState('day',-1)">-</button>
+    <span id="sb-day">1</span>
+    <button class="sb-btn" onclick="adjustState('day',1)">+</button>
+  </div>
+  <div class="sb-item">
+    <span class="label">Pursuit</span>
+    <button class="sb-btn" onclick="adjustState('pursuit',-1)">-</button>
+    <span id="sb-pursuit" class="pursuit-4">4</span>
+    <button class="sb-btn" onclick="adjustState('pursuit',1)">+</button>
+  </div>
+  <div class="sb-item">
+    <span class="label">Rations</span>
+    <button class="sb-btn" onclick="adjustState('rations',-1)">-</button>
+    <span id="sb-rations">30</span>
+    <button class="sb-btn" onclick="adjustState('rations',1)">+</button>
+  </div>
+  <div class="sb-item">
+    <span class="label">Pace</span>
+    <select id="sb-pace" onchange="updatePace(this.value)">
+      <option value="fast">Fast (8mi)</option>
+      <option value="normal" selected>Normal (6mi)</option>
+      <option value="slow">Slow (4mi)</option>
+    </select>
+  </div>
+</div>
+
+<!-- ===================== TAB: RUN ===================== -->
+<div class="tab-content active" id="tab-run">
+
+<div class="section-title">Daily Travel Procedure</div>
+<div id="daily-checklist"></div>
+<button style="margin:10px 0;background:var(--green);color:#000;font-weight:700;padding:8px 20px;font-size:1rem" onclick="startNewDay()">Start New Day</button>
+
+<div class="section-title">Quick Encounter Generator</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+  <button style="background:var(--accent);color:#fff;font-weight:700;padding:8px 16px" onclick="rollEncounter('underdark')">Roll Underdark Encounter</button>
+  <button style="background:var(--blue);color:#fff;font-weight:700;padding:8px 16px" onclick="rollEncounter('darklake')">Roll Darklake Encounter</button>
+</div>
+<div id="encounter-result"></div>
+
+<div class="section-title">Dice Roller</div>
+<div class="dice-bar">
+  <button class="dice-btn" onclick="rollDice(4)">d4</button>
+  <button class="dice-btn" onclick="rollDice(6)">d6</button>
+  <button class="dice-btn" onclick="rollDice(8)">d8</button>
+  <button class="dice-btn" onclick="rollDice(10)">d10</button>
+  <button class="dice-btn" onclick="rollDice(12)">d12</button>
+  <button class="dice-btn" onclick="rollDice(20)">d20</button>
+  <button class="dice-btn" onclick="rollDice(100)">d100</button>
+</div>
+<div class="dice-result" id="dice-result">-</div>
+<div class="dice-history" id="dice-history"></div>
+
+</div><!-- /tab-run -->
+
+<!-- ===================== TAB: CHAPTER GUIDE ===================== -->
+<div class="tab-content" id="tab-chapter">
+<div id="chapter-guide"></div>
+</div>
+
+<!-- ===================== TAB: NPCs ===================== -->
+<div class="tab-content" id="tab-npcs">
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+  <button class="tab-btn active" onclick="filterNPCs('party',this)">Party</button>
+  <button class="tab-btn" onclick="filterNPCs('with',this)">With Party</button>
+  <button class="tab-btn" onclick="filterNPCs('enemies',this)">Enemies</button>
+  <button class="tab-btn" onclick="filterNPCs('all',this)">All</button>
+</div>
+<div id="npc-container"></div>
+</div>
+
+<!-- ===================== TAB: TRACKERS ===================== -->
+<div class="tab-content" id="tab-trackers">
+
+<div class="section-title">Pursuit Level</div>
+<div id="pursuit-tracker"></div>
+
+<div class="section-title">Rations Tracker</div>
+<div id="rations-tracker" class="ration-grid"></div>
+
+<div class="section-title">Marching Order</div>
+<div id="march-order"></div>
+
+<div class="section-title">Conditions (Madness & Exhaustion)</div>
+<div id="condition-tracker"></div>
+
+<div class="section-title">Initiative Tracker</div>
+<div id="initiative-tracker"></div>
+
+</div><!-- /tab-trackers -->
+
+<!-- ===================== TAB: REFERENCE ===================== -->
+<div class="tab-content" id="tab-reference">
+<div id="reference-content"></div>
+</div>
+
+<!-- ===================== TAB: NOTES ===================== -->
+<div class="tab-content" id="tab-notes">
+<div class="section-title">Session Notes</div>
+<div style="margin-bottom:8px">
+  <label>Session: <select id="session-select" onchange="loadSessionNotes()"></select></label>
+  <button onclick="exportAllNotes()" style="margin-left:8px">Export All Notes</button>
+</div>
+<textarea class="notes-textarea" id="notes-area" oninput="saveSessionNotes()"></textarea>
+<div class="timestamp" id="notes-timestamp"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="app-footer">
+  Out of the Abyss DM Companion (Ch 1-3)
+  <div class="footer-btns">
+    <button onclick="exportData()">Export JSON</button>
+    <button onclick="document.getElementById('import-file').click()">Import JSON</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="danger-btn" onclick="resetAllData()">Reset All Data</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ================================================================
+   OUT OF THE ABYSS - DM COMPANION (Ch 1-3)
+   Single-file application. All data, logic, and UI inline.
+   ================================================================ */
+
+// ======================== STATE ========================
+const STORAGE_KEY = 'oota-companion-v2';
+let S; // global state
+
+function defaultState() {
+  return {
+    day: 1, pursuit: 4, rations: 30, pace: 'normal',
+    dailyChecks: {},
+    chapterChecks: {},
+    npcStatus: {},
+    npcNotes: {},
+    partyHP: {},
+    partyMadness: {},
+    partyExhaustion: {},
+    partySpellSlots: {},
+    partyNotes: {},
+    marchSingle: Array(13).fill(''),
+    marchDouble: Array(13).fill(''),
+    roles: {navigator:'',forager1:'',forager2:'',scout:'',trail:'',mapper:''},
+    rationGrid: {},
+    initiative: [],
+    initTurn: 0,
+    sessionNotes: {},
+    pursuitLower: {},
+    pursuitRaise: {},
+    diceHistory: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { S = {...defaultState(), ...JSON.parse(raw)}; }
+    else { S = defaultState(); }
+  } catch(e) { S = defaultState(); }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+function adjustState(key, delta) {
+  if (key === 'day') S.day = Math.max(1, S.day + delta);
+  else if (key === 'pursuit') S.pursuit = Math.max(0, Math.min(5, S.pursuit + delta));
+  else if (key === 'rations') S.rations = Math.max(0, S.rations + delta);
+  saveState();
+  updateStatusBar();
+}
+
+function updatePace(v) { S.pace = v; saveState(); }
+
+function updateStatusBar() {
+  document.getElementById('sb-day').textContent = S.day;
+  const pEl = document.getElementById('sb-pursuit');
+  pEl.textContent = S.pursuit;
+  pEl.className = 'pursuit-' + S.pursuit;
+  document.getElementById('sb-rations').textContent = S.rations;
+  document.getElementById('sb-pace').value = S.pace;
+  // Also update pursuit tracker if visible
+  const pd = document.getElementById('pursuit-display');
+  if (pd) { pd.textContent = S.pursuit; pd.className = 'pursuit-display pursuit-' + S.pursuit; }
+}
+
+// ======================== DICE ========================
+function roll(sides) { return Math.floor(Math.random() * sides) + 1; }
+function rollMulti(n, sides) { let r=[]; for(let i=0;i<n;i++) r.push(roll(sides)); return r; }
+function rollDice(sides) {
+  const r = roll(sides);
+  document.getElementById('dice-result').textContent = `d${sides}: ${r}`;
+  S.diceHistory.unshift(`d${sides}:${r}`);
+  if (S.diceHistory.length > 10) S.diceHistory.pop();
+  document.getElementById('dice-history').textContent = 'History: ' + S.diceHistory.join(', ');
+  saveState();
+  return r;
+}
+
+// ======================== DAILY CHECKLIST ========================
+const DAILY_STEPS = [
+  {id:'pace', text:"Set today's pace. Fast: 8mi, -5 Perception, no foraging. Normal: 6mi. Slow: 4mi, stealth possible, foraging +5."},
+  {id:'nav', text:"Navigation check: DC 10 Survival (Slow +5, Fast -5). FAIL = lost 1d6 hours."},
+  {id:'forage', text:"Assign foragers. DC 15 Survival (Slow = DC 10). Success = 1d6 + WIS mod lbs food."},
+  {id:'enc_travel', text:"Roll encounter while traveling (d20: 1-13 nothing, 14-15 terrain, 16-17 creature, 18-20 both)."},
+  {id:'rations', text:"Deduct rations (1 per person per day). Check Goodberry usage."},
+  {id:'npc', text:"NPC moment for the day (roleplay, character development, tension)."},
+  {id:'enc_camp', text:"Roll encounter while camping (d20 \u2192 creature only if encounter)."},
+  {id:'pursuit', text:"Update pursuit level based on today's events."},
+  {id:'rest', text:"Long rest. Apply exhaustion if no food."}
+];
+
+function renderDailyChecklist() {
+  const c = document.getElementById('daily-checklist');
+  c.innerHTML = DAILY_STEPS.map(s => {
+    const checked = S.dailyChecks[s.id] ? 'checked' : '';
+    return `<div class="checklist-item ${checked ? 'checked' : ''}">
+      <input type="checkbox" id="dc-${s.id}" ${checked} onchange="toggleDaily('${s.id}',this)">
+      <label for="dc-${s.id}">${s.text}</label>
+    </div>`;
+  }).join('');
+}
+
+function toggleDaily(id, el) {
+  S.dailyChecks[id] = el.checked;
+  el.closest('.checklist-item').classList.toggle('checked', el.checked);
+  saveState();
+}
+
+function startNewDay() {
+  S.day++;
+  S.dailyChecks = {};
+  saveState();
+  updateStatusBar();
+  renderDailyChecklist();
+}
+
+// ======================== ENCOUNTER GENERATOR ========================
+const UNDERDARK_TERRAIN = [
+  {roll:'1', name:'Boneyard', desc:'Cavern littered with bones of various creatures. Sub-roll d20: 1-14 nothing of interest, 15-18 3d4 skeletons rise and attack, 19-20 1d3 minotaur skeletons burst from bone piles.'},
+  {roll:'2', name:'Cliff and Ladder', desc:'Cliff face 2d4\u00d710 ft high blocks passage. DC 15 Athletics to climb and toss down a rope ladder for others. Removing the ladder after everyone crosses = pursuit -1.'},
+  {roll:'3', name:'Crystal Clusters', desc:'Faerzress area with harvestable quartz chunks. Can harvest 12 crystals (but pursuit +1 due to delay). Crystals burst in a 10ft flash of blinding light when struck sharply. DC 10 Con save or blinded for 1 minute.'},
+  {roll:'4', name:'Fungus Cavern', desc:'Cavern filled with fungi of all sizes - from tiny mushrooms to towering zurkhwood stalks. Choose interesting examples from the Fungi of the Underdark reference. Good foraging opportunity.'},
+  {roll:'5', name:'Gas Leak', desc:'Fissure leaks poisonous gas. Passive Perception 14+ detects the faint bitter smell. Undetected: DC 12 Con save or take 1d10 poison damage. Open flame causes explosion: DC 15 Dex save or 3d6 fire damage. If detected in time, pace is halved for the day to navigate safely around it.'},
+  {roll:'6', name:'Gorge', desc:'A gorge 2d4\u00d7100 ft deep cuts across the path. Pace halved unless the party devises a clever crossing (bridge, fly, spider climb, etc).'},
+  {roll:'7', name:'High Ledge', desc:'An 18-inch wide ledge along a cliff face over a 2d6\u00d710 ft deep ravine. Pace halved. DC 10 Dex check to cross safely or fall. Roping party together grants advantage on the check. Pursuit +1 due to slow pace.'},
+  {roll:'8', name:'Horrid Sounds', desc:'Terrible shrieks, moans, and disturbing gibbering echo through tunnels for hours. Each creature: DC 11 Wisdom save or gain one level of madness.'},
+  {roll:'9', name:'Lava Swell', desc:'Tremor opens a lava fissure behind the party. DC 10 Dex save or take 6d6 fire damage from splashing lava. The passage behind is now blocked. Pursuit -1.'},
+  {roll:'10', name:'Muck Pit', desc:'3 ft deep pool of slimy muck fills the passage. Counts as difficult terrain. Creatures in the muck have disadvantage on Dex saving throws. Pace halved to go around.'},
+  {roll:'11', name:'Rockfall', desc:'Tremor triggers a rockfall. Each creature makes three DC 12 Dex saves, taking 3d6 bludgeoning damage on each failure. Buried creatures take 1d6 bludgeoning per turn until dug out. The rockfall blocks the passage behind. Pursuit -1.'},
+  {roll:'12', name:'Rope Bridge', desc:'A ravine 2d4\u00d710 ft wide and deep, spanned by an old rope bridge. Cutting the bridge after crossing = pursuit -1. Bridge holds 3 Medium creatures at a time.'},
+  {roll:'13', name:'Ruins', desc:'A small hidden ruin from an ancient Underdark civilization. 50% chance of finding 1d4 interesting trinkets among the rubble.'},
+  {roll:'14', name:'Shelter', desc:'A defensible, easily concealed cave. The party can take a long rest here with NO random encounter chance. Rare and valuable.'},
+  {roll:'15', name:'Sinkhole', desc:'A random party member: DC 12 Dex save or fall 20 ft into a sinkhole (2d6 bludgeoning damage). DC 15 Athletics to climb out without assistance.'},
+  {roll:'16', name:'Slime or Mold', desc:'Hazardous growth blocks the way. Roll d6: 1-3 green slime (drips from ceiling), 4-5 yellow mold (disturbed by movement), 6 brown mold (drains heat). See DMG dungeon hazards for full mechanics.'},
+  {roll:'17', name:'Steam Vent', desc:'A random party member triggers a steam vent. DC 12 Dex save or take 2d6 fire damage from the scalding blast.'},
+  {roll:'18', name:'Underground Stream', desc:'A stream 2d4\u00d75 ft wide crosses the path. Easy to cross (no check needed). Foraging DC reduced to 10 in this area. Pursuit -1 (water obscures tracks).'},
+  {roll:'19', name:'Warning Sign', desc:'A drow sigil carved into the wall meaning "Demons ahead!" Non-drow who touch the sigil: DC 10 Wisdom save or gain one level of madness. If the party takes a long rest within 1 mile, roll d20: 15-16 an invisible barlgura stalks them, 17-18 3d4 dretches attack, 19-20 1d2 shadow demons attack.'},
+  {roll:'20', name:'Webs', desc:'Hundreds of feet of sticky webs fill the passage. Pace halved to navigate through. Roll d6: on 1-2, the party encounters 1d4 giant spiders lurking in the webs.'}
+];
+
+const UNDERDARK_CREATURES = [
+  {roll:'1-2', name:'Ambushers', desc:'Something lurks in ambush. Sub-roll d20: 1-2 a chuul hiding in a pool, 3 1d6 giant spiders on walls/ceiling, 4-5 a grell floating near the ceiling, 6-9 1d4 gricks hiding in a crevice, 10-15 1d4 orogs on ledges above, 16-17 1d6 piercers disguised as stalactites, 18-20 an umber hulk bursting from a wall.'},
+  {roll:'3', name:'Carrion Crawler', desc:'A carrion crawler blocks the passage. 25% chance it is domesticated and has a saddle. DC 13 Animal Handling to mount and ride a domesticated crawler.'},
+  {roll:'4-5', name:'Escaped Slaves', desc:'Former prisoners. Roll d4: 1) 1d2 moon elves, 2) 1d3 shield dwarves, 3) 1d4 humans, 4) 1d6 goblins (hostile). The elves, dwarves, and humans will join the party if given food and shown kindness.'},
+  {roll:'6-7', name:'Fungi', desc:'Dangerous fungi. Roll d6: 1-2 1d4 gas spores (look like beholders!), 3-4 1d4 shriekers (alert nearby creatures), 5-6 1d4 violet fungi (attack with rotting tendrils).'},
+  {roll:'8-9', name:'Giant Fire Beetles', desc:'3d6 giant fire beetles. Harmless unless provoked. Each beetle has a glowing gland that can be harvested - provides dim light in a 10ft radius for 1d6 days after removal.'},
+  {roll:'10-11', name:'Giant "Rocktopus"', desc:'A giant octopus adapted to land. Stone-colored body gives it advantage on Stealth checks to hide against rock. Walk speed 20 ft, climb speed 10 ft. Grabs and crushes prey.'},
+  {roll:'12', name:'Mad Creature', desc:'A creature driven mad by the Underdark. Roll d4: 1 deep gnome, 2 drow, 3 duergar, 4 stone giant. Roll for indefinite madness. May have treasure: d20: 11-13 a 10gp gemstone, 14-15 a 25gp gold ring, 16-17 a 100gp chunk of obsidian, 18-19 roll on Magic Item Table A, 20 roll on Magic Item Table B.'},
+  {roll:'13', name:'Ochre Jelly', desc:'An ochre jelly follows the party at a distance and attacks at their next rest. Passive Perception 14+ from the party member bringing up the rear detects it following.'},
+  {roll:'14-15', name:'Raiders', desc:'Surface raiders who became lost underground. Roll d6 for composition. They may trade supplies, fight over resources, or flee depending on disposition. Desperate and paranoid.'},
+  {roll:'16', name:'Scouts', desc:'Roll d4: 1) A drow scout who reports the party\'s position to the pursuit party (pursuit +1 if scout escapes!). 2-3) 1d4 myconid adults (indifferent, can communicate with rapport spores). 4) 1d4 shield dwarf scouts (friendly, will share food and information).'},
+  {roll:'17', name:'Society of Brilliance', desc:'A single, highly intelligent monster (mind flayer, beholder, etc.) who is a member of the Society of Brilliance - a group investigating the faerzress disturbances. Helpful but eccentric. Will share information about the Underdark in exchange for interesting conversation.'},
+  {roll:'18', name:'Spore Servants', desc:'Myconid-controlled creatures. Roll d4: 1) 1d4 drow spore servants, 2) 1d6 duergar spore servants, 3) 1d4 hook horror spore servants, 4) 1d4 quaggoth spore servants. All are shambling, fungus-covered zombies controlled by a nearby myconid sovereign.'},
+  {roll:'19-20', name:'Traders', desc:'Underdark merchants traveling between settlements. They have various goods to buy and sell: mundane equipment, rations, rope, fungi, and possibly a few uncommon items. Generally neutral and willing to trade.'}
+];
+
+const DARKLAKE_TERRAIN = [
+  {roll:'1', name:'Collision', desc:'DC 13 group Dexterity check or the vessel hits an obstacle. The vessel takes 2d10 bludgeoning damage. Each creature aboard: DC 10 Str or Dex save or fall overboard.'},
+  {roll:'2', name:'Falls or Locks', desc:'Passive Perception 12 detects the sound of a waterfall ahead. DC 14 group Athletics check to steer away. Failure: fall 1d6\u00d710 ft into a pool 1d6\u00d75 ft deep. DC 11 Dex save or 1d6 bludgeoning per 10 ft fallen. 50% chance of finding a duergar-made lock system to navigate safely.'},
+  {roll:'3', name:'Island', desc:'A small island rises from the dark water. Good spot for a safe rest. 50% chance of edible fungi growing on the island surface.'},
+  {roll:'4', name:'Low Ceiling', desc:'Ceiling drops to only 3 ft clearance. DC 10 Dex save or 1d4 bludgeoning for Medium creatures. Small creatures are unaffected.'},
+  {roll:'5', name:'Rockfall', desc:'Stalactites rain down. DC 12 Dex save or 2d6 bludgeoning damage. Misses hit the vessel instead (same damage to the boat).'},
+  {roll:'6', name:'Rough Current', desc:'Turbulent water. DC 13 group Dex check or the vessel takes 2d6 damage. DC 10 Str or Dex save or fall overboard.'},
+  {roll:'7', name:'Run Aground', desc:'Vessel runs aground on a shallow section. DC 10 group Athletics to push free. 50% chance a creature attacks while the party is stuck.'},
+  {roll:'8', name:'Stone Teeth', desc:'Jagged rocks just below the surface. DC 13 Perception to spot them. DC 12 group Dex check to navigate through. Failure: 6d6 piercing damage to the vessel.'},
+  {roll:'9', name:'Tight Passage', desc:'Channel narrows dangerously. DC 12 group Dex check or the vessel gets stuck. DC 14 group Athletics to push free. 50% chance a creature attacks while stuck.'},
+  {roll:'10', name:'Whirlpool', desc:'A whirlpool effect identical to the control water spell. Save DC 14 to avoid being pulled in. Vessel and all aboard take damage and are spun.'}
+];
+
+const DARKLAKE_CREATURES = [
+  {roll:'1', name:'Aquatic Troll', desc:'A troll with water breathing and a 30 ft swim speed. Otherwise identical to a normal troll. Lurks beneath the surface and tries to capsize boats or grab creatures from the water.'},
+  {roll:'2', name:'Darkmantles', desc:'2d4 darkmantles clinging to the ceiling. They drop with their Darkness Aura, enveloping creatures. DC 10 Dex save or fall overboard while trying to detach a darkmantle from your head.'},
+  {roll:'3', name:'Duergar in Keelboat', desc:'1d4+2 duergar in a keelboat. May trade peacefully or attack, depending on mood. Cargo roll d20: 1-10 nothing, 11-13 iron ore, 14-16 mining tools, 17-19 casks of preserved fungi, 20 locked chest containing 3d6\u00d7100 gp + one random magic item.'},
+  {roll:'4', name:'Green Hag (Nanny Plunk)', desc:'A green hag named Nanny Plunk who taunts the party and tries to lead them astray with illusions. If cornered, she may bargain for her life by offering knowledge of safe passages through the Darklake.'},
+  {roll:'5', name:'Grell', desc:'A grell descends silently from the ceiling, attempts to grab and paralyze a single creature with its tentacles, then fly off with its prey. Passive Perception 12+ to notice its approach.'},
+  {roll:'6-7', name:'Ixitxachitl', desc:'1d6+2 ixitxachitl (intelligent evil rays). They attack anyone in the water and will gnaw through boat hulls if denied prey. Vampiric variety drains life with bites.'},
+  {roll:'8', name:'Kuo-toa in Keelboat', desc:'1d4 kuo-toa traveling to or from Sloobludop. Cargo roll d20: 1-15 nothing interesting, 16-17 nets containing live quippers, 18-19 nets containing stirges, 20 barnacle-encrusted statuary worth 50 gp each.'},
+  {roll:'9', name:'Merrow', desc:'1d4 merrow driven into a frenzy by Demogorgon\'s influence. They attempt to capsize boats and drag creatures underwater. War cry: "Blood and salt for the Prince of Demons!"'},
+  {roll:'10', name:'Stirges', desc:'3d6 stirges clinging to the ceiling. DC 13 group Stealth check to pass without disturbing them. Failure: the entire swarm attacks, latching onto victims to drain blood.'},
+  {roll:'11', name:'Swarm of Quippers', desc:'A swarm of quippers follows the vessel for 1 hour, attacking anyone who enters the water. The swarm disperses after an hour or if significantly damaged.'},
+  {roll:'12', name:'Water Weird', desc:'A water weird guards sunken treasure. Roll d6: 1-2 a forgotten altar with minor offerings, 3-4 a submerged statue with 500 gp worth of pearls (trapped with contagion spell, DC 14 save), 5-6 a sarcophagus containing a mummy and art objects worth 300 gp total.'}
+];
+
+function rollEncounter(type) {
+  const d20 = roll(20);
+  let html = '';
+  const spaceRoll = roll(6);
+  const lightRoll = roll(6);
+  const spaces = ['','Narrow tunnel (5ft wide, single file)','Narrow tunnel (5ft wide, single file)','Standard passage (10ft wide)','Standard passage (10ft wide)','Open cavern (30ft+)','Open cavern (30ft+)'];
+  const lights = ['','Dim light (phosphorescent fungi)','Dim light (phosphorescent fungi)','Dim light (phosphorescent fungi)','Total darkness','Total darkness','Total darkness'];
+
+  html += `<div class="encounter-result">`;
+  html += `<div style="margin-bottom:8px"><span class="roll-badge">d20: ${d20}</span> <span class="roll-badge">Space d6: ${spaceRoll}</span> <span class="roll-badge">Light d6: ${lightRoll}</span></div>`;
+  html += `<div style="margin-bottom:6px;font-size:.85rem"><b>Space:</b> ${spaces[spaceRoll]} | <b>Light:</b> ${lights[lightRoll]}</div>`;
+
+  if (type === 'underdark') {
+    if (d20 <= 13) {
+      html += `<h3>No Encounter</h3><p>The party travels without incident.</p>`;
+    } else {
+      const hasTerrain = (d20 === 14 || d20 === 15 || d20 >= 18);
+      const hasCreature = (d20 === 16 || d20 === 17 || d20 >= 18);
+      if (hasTerrain) {
+        const tRoll = roll(20);
+        const t = UNDERDARK_TERRAIN[tRoll - 1];
+        html += `<h3>Terrain: ${t.name} <span class="roll-badge">d20: ${tRoll}</span></h3><p>${t.desc}</p>`;
+      }
+      if (hasCreature) {
+        const cRoll = roll(20);
+        let c;
+        if (cRoll <= 2) c = UNDERDARK_CREATURES[0];
+        else if (cRoll === 3) c = UNDERDARK_CREATURES[1];
+        else if (cRoll <= 5) c = UNDERDARK_CREATURES[2];
+        else if (cRoll <= 7) c = UNDERDARK_CREATURES[3];
+        else if (cRoll <= 9) c = UNDERDARK_CREATURES[4];
+        else if (cRoll <= 11) c = UNDERDARK_CREATURES[5];
+        else if (cRoll === 12) c = UNDERDARK_CREATURES[6];
+        else if (cRoll === 13) c = UNDERDARK_CREATURES[7];
+        else if (cRoll <= 15) c = UNDERDARK_CREATURES[8];
+        else if (cRoll === 16) c = UNDERDARK_CREATURES[9];
+        else if (cRoll === 17) c = UNDERDARK_CREATURES[10];
+        else if (cRoll === 18) c = UNDERDARK_CREATURES[11];
+        else c = UNDERDARK_CREATURES[12];
+
+        // Sub-roll for ambushers
+        let extra = '';
+        if (cRoll <= 2) {
+          const sub = roll(20);
+          let amb = '';
+          if (sub <= 2) amb = 'A chuul hiding in a pool';
+          else if (sub === 3) amb = `${rollMulti(1,6)[0]} giant spiders on the walls`;
+          else if (sub <= 5) amb = 'A grell floating near the ceiling';
+          else if (sub <= 9) amb = `${rollMulti(1,4)[0]} gricks in a crevice`;
+          else if (sub <= 15) amb = `${rollMulti(1,4)[0]} orogs on ledges above`;
+          else if (sub <= 17) amb = `${rollMulti(1,6)[0]} piercers disguised as stalactites`;
+          else amb = 'An umber hulk bursts from the wall!';
+          extra = `<div style="margin-top:4px"><span class="roll-badge">Ambush sub-roll d20: ${sub}</span> <b>${amb}</b></div>`;
+        }
+        if (cRoll === 12) {
+          const sub = roll(4);
+          const madTypes = ['deep gnome','drow','duergar','stone giant'];
+          extra = `<div style="margin-top:4px"><span class="roll-badge">d4: ${sub}</span> Mad ${madTypes[sub-1]}</div>`;
+          const treas = roll(20);
+          if (treas >= 11) {
+            let tr = '';
+            if (treas <= 13) tr = '10 gp gemstone';
+            else if (treas <= 15) tr = '25 gp gold ring';
+            else if (treas <= 17) tr = '100 gp obsidian chunk';
+            else if (treas <= 19) tr = 'Magic Item Table A';
+            else tr = 'Magic Item Table B';
+            extra += `<div><span class="roll-badge">Treasure d20: ${treas}</span> ${tr}</div>`;
+          }
+        }
+        if (cRoll === 16) {
+          const sub = roll(4);
+          const scoutTypes = ['Drow scout - REPORTS TO PURSUIT PARTY! Pursuit +1 if scout escapes!','1d4 myconid adults (indifferent, rapport spores)','1d4 myconid adults (indifferent, rapport spores)','1d4 shield dwarf scouts (friendly, share food)'];
+          extra = `<div style="margin-top:4px"><span class="roll-badge">d4: ${sub}</span> ${scoutTypes[sub-1]}</div>`;
+        }
+        html += `<h3 style="margin-top:10px">Creature: ${c.name} <span class="roll-badge">d20: ${cRoll}</span></h3><p>${c.desc}</p>${extra}`;
+      }
+    }
+  } else {
+    // Darklake - check every 4 hours
+    if (d20 <= 13) {
+      html += `<h3>No Encounter</h3><p>The dark waters remain calm... for now.</p>`;
+    } else {
+      const hasTerrain = (d20 === 14 || d20 === 15 || d20 >= 18);
+      const hasCreature = (d20 === 16 || d20 === 17 || d20 >= 18);
+      if (hasTerrain) {
+        const tRoll = roll(10);
+        const t = DARKLAKE_TERRAIN[tRoll - 1];
+        html += `<h3>Terrain: ${t.name} <span class="roll-badge">d10: ${tRoll}</span></h3><p>${t.desc}</p>`;
+      }
+      if (hasCreature) {
+        const cRoll = roll(12);
+        const c = DARKLAKE_CREATURES[cRoll - 1];
+        let extra = '';
+        if (cRoll === 3) {
+          const cargo = roll(20);
+          let cr = 'Nothing interesting';
+          if (cargo >= 11 && cargo <= 13) cr = 'Iron ore';
+          else if (cargo >= 14 && cargo <= 16) cr = 'Mining tools';
+          else if (cargo >= 17 && cargo <= 19) cr = 'Casks of preserved fungi';
+          else if (cargo === 20) cr = `Locked chest: ${rollMulti(3,6).reduce((a,b)=>a+b,0) * 100} gp + random magic item!`;
+          extra = `<div style="margin-top:4px"><span class="roll-badge">Cargo d20: ${cargo}</span> ${cr}</div>`;
+        }
+        if (cRoll === 8) {
+          const cargo = roll(20);
+          let cr = 'Nothing interesting';
+          if (cargo >= 16 && cargo <= 17) cr = 'Nets containing live quippers';
+          else if (cargo >= 18 && cargo <= 19) cr = 'Nets containing stirges';
+          else if (cargo === 20) cr = 'Barnacle-encrusted statuary (50 gp each)';
+          extra = `<div style="margin-top:4px"><span class="roll-badge">Cargo d20: ${cargo}</span> ${cr}</div>`;
+        }
+        if (cRoll === 12) {
+          const sub = roll(6);
+          let tr = '';
+          if (sub <= 2) tr = 'Forgotten altar with minor offerings';
+          else if (sub <= 4) tr = 'Submerged statue with 500 gp pearls (contagion trap DC 14)';
+          else tr = 'Sarcophagus with mummy + art objects (300 gp)';
+          extra = `<div style="margin-top:4px"><span class="roll-badge">Treasure d6: ${sub}</span> ${tr}</div>`;
+        }
+        html += `<h3 style="margin-top:10px">Creature: ${c.name} <span class="roll-badge">d12: ${cRoll}</span></h3><p>${c.desc}</p>${extra}`;
+      }
+    }
+  }
+  html += `</div>`;
+  document.getElementById('encounter-result').innerHTML = html;
+}
+
+// ======================== CHAPTER GUIDE ========================
+const CHAPTERS = [
+  {
+    title: 'Chapter 1: Prisoners of the Drow',
+    sections: [
+      {
+        name: 'Setup & Imprisonment',
+        items: [
+          {id:'c1s1_1', text:'Read opening box text (prisoners wake in slave pen in Velkynvelve)'},
+          {id:'c1s1_2', text:'Each player rolls scavenged possessions: d20 + days imprisoned (1d10). Table: 2-9 nothing, 10-12 gold coin, 13-15 living spider (harmless), 16-18 5ft silk rope, 19-21 10gp carnelian gem, 22-24 iron bar (use as club), 25-27 flint shard (use as dagger), 28-30 crossbow bolt coated with drow poison'},
+          {id:'c1s1_3', text:'Introduce NPC prisoners (Stool uses rapport spores for telepathic communication between species)'},
+          {id:'c1s1_4', text:'Assign NPC management to players (Buppido\u2192Efrem, Derendil\u2192Glenn, Ront\u2192Logan, Stool\u2192Shey)'},
+          {id:'c1s1_5', text:'Restraints: Iron collars + manacles + chains. Slip manacles DC 20 Dex, break DC 20 Str, pick DC 15 thieves\' tools. Collars DC 20 Str. Manacles 15 HP, collars 12 HP'},
+          {id:'c1s1_6', text:'No spellcasting in slave pen (magical wards on area 11)'}
+        ]
+      },
+      {
+        name: 'Daily Routine & Intel Gathering',
+        items: [
+          {id:'c1s2_1', text:'Hard Labor: chance to explore outpost, scavenge items, learn the layout'},
+          {id:'c1s2_2', text:'NPCs share "What the Prisoners Know": Shuushar\u2192Darklake/Sloobludop, Buppido\u2192Gracklstugh, Jimjar\u2192Blingdenstone, Stool\u2192Neverlight Grove, Eldeth\u2192Gauntlgrym/surface, Sarith\u2192Neverlight Grove (insistent), Derendil\u2192surface/Nelrindenvane'},
+          {id:'c1s2_3', text:'Ilvara taunts prisoners, Shoor swaggers, Jorlan watches with bitter interest'},
+          {id:'c1s2_4', text:'Gray ooze in the pool (area 14) - possible impromptu weapon or distraction'},
+          {id:'c1s2_5', text:'Supply patrol from Menzoberranzan is overdue (Sarith knows this)'}
+        ]
+      },
+      {
+        name: 'Means of Escape',
+        items: [
+          {id:'c1s3_1', text:'Jorlan\'s Gambit: he secretly aids escape (provides equipment, opens locks during chaos)'},
+          {id:'c1s3_2', text:'Scavenging during hard labor (various DCs to pocket items unnoticed)'},
+          {id:'c1s3_3', text:'A Flight of Demons: vrock + giant chasme attack the outpost (THE escape trigger)'},
+          {id:'c1s3_4', text:'During chaos: Jorlan unlocks slave pen if Gambit is active'},
+          {id:'c1s3_5', text:'Party fights through or sneaks out during the demon battle'},
+          {id:'c1s3_6', text:'Choose exit: North (toward Menzoberranzan/Blingdenstone), West (toward Darklake - INTENDED PATH), South (toward Gracklstugh)'},
+          {id:'c1s3_7', text:'Determine which NPCs escape with the party'}
+        ]
+      },
+      {
+        name: 'Velkynvelve Areas Quick Reference',
+        type: 'reference',
+        content: `<table>
+<tr><th>#</th><th>Area</th><th>Key Info</th></tr>
+<tr><td>1</td><td>Guard Tower</td><td>2 drow + 1 drow elite. Crossbow slits, alarm horn.</td></tr>
+<tr><td>2</td><td>Barracks</td><td>3 drow warriors off-duty. Equipment stored here.</td></tr>
+<tr><td>3</td><td>Main Hall</td><td>Common area. Shoor often found here.</td></tr>
+<tr><td>4</td><td>Ilvara's Quarters</td><td>Tentacle rod, scourge, spell components, journal.</td></tr>
+<tr><td>5</td><td>Shoor's Quarters</td><td>Wand of viscid globs (10 charges).</td></tr>
+<tr><td>6</td><td>Shrine to Lolth</td><td>DC 15 Religion to identify. Cursed if defiled.</td></tr>
+<tr><td>7</td><td>Jorlan's Quarters</td><td>Key to slave pen (if Gambit active). Acid-scarred face.</td></tr>
+<tr><td>8</td><td>Waterfall</td><td>200ft drop. DC 15 Athletics to climb. Rope helps.</td></tr>
+<tr><td>9</td><td>Asha's Quarters</td><td>Junior priestess. Scrolls of darkness, hold person.</td></tr>
+<tr><td>10</td><td>Storeroom</td><td>Party's confiscated gear + general supplies.</td></tr>
+<tr><td>11</td><td>Slave Pen</td><td>Hanging cage. Anti-magic wards. DC 20 Dex to pick lock.</td></tr>
+<tr><td>12</td><td>Quaggoth Den</td><td>12 quaggoths. Loyal to Ilvara.</td></tr>
+<tr><td>13</td><td>Spider Webs</td><td>Giant spiders nest. Dangerous passage.</td></tr>
+<tr><td>14</td><td>Pool</td><td>Gray ooze lurks beneath the surface.</td></tr>
+</table>`
+      }
+    ]
+  },
+  {
+    title: 'Chapter 2: Into Darkness',
+    sections: [
+      {
+        name: 'Getting Started',
+        items: [
+          {id:'c2s1_1', text:'Establish travel pace and assign roles (navigator, foragers, scout, trail cover, mapper)'},
+          {id:'c2s1_2', text:'NPCs suggest destinations: Buppido\u2192Gracklstugh, Jimjar\u2192Blingdenstone, Shuushar\u2192Darklake/Sloobludop, Stool\u2192Neverlight Grove, Eldeth\u2192Gauntlgrym, Sarith\u2192Neverlight Grove, Derendil\u2192surface'},
+          {id:'c2s1_3', text:'Begin daily travel procedure (use the RUN tab)'},
+          {id:'c2s1_4', text:'Begin tracking pursuit level (starts at 4)'}
+        ]
+      },
+      {
+        name: 'Ongoing Travel',
+        items: [
+          {id:'c2s2_1', text:'First navigation failure (lost for hours - establishes the stakes)'},
+          {id:'c2s2_2', text:'First signs of pursuit: crossbow bolt in fungus, fresh boot prints, still-warm campsite'},
+          {id:'c2s2_3', text:'NPC character development moments (drop 1-2 per session)'},
+          {id:'c2s2_4', text:'Buppido murder timeline: builds trust \u2192 first mysterious NPC death \u2192 organs arranged in ritual patterns \u2192 second death \u2192 party investigates'},
+          {id:'c2s2_5', text:'Topsy/Turvy transformation risk (stress triggers, moonlight avoidance, increasing paranoia)'}
+        ]
+      },
+      {
+        name: 'Set Encounter: The Silken Paths',
+        items: [
+          {id:'c2s3_1', text:'Describe the chasm: 500 ft deep, 2000 ft wide, 5 miles long, spanned by a network of spider webs'},
+          {id:'c2s3_2', text:'Introduce Yuk Yuk and Spiderbait (goblin web runners) - social/negotiation encounter'},
+          {id:'c2s3_3', text:'Web crossing: old webs may break, paths shift and change constantly'},
+          {id:'c2s3_4', text:'Encounter: giant spiders (combat set piece on the webs)'},
+          {id:'c2s3_5', text:'Encounter: web break (DC 15 Dex save or fall, dramatic tension)'},
+          {id:'c2s3_6', text:'Optional: find cocooned halfling Fargas Rumblefoot (knows location of Lost Tomb of Khaem)'}
+        ]
+      },
+      {
+        name: 'Set Encounter: Hook Horror Hunt',
+        items: [
+          {id:'c2s4_1', text:'Gnolls hunting a mated pair of hook horrors through cave system'},
+          {id:'c2s4_2', text:'Party can help the hook horrors, join the gnolls, or avoid entirely'},
+          {id:'c2s4_3', text:'Gnoll pack lord has split hunters into two groups + guards at main entrance (area 5)'}
+        ]
+      },
+      {
+        name: 'Set Encounter: The Oozing Temple',
+        items: [
+          {id:'c2s5_1', text:'Cave-in traps party in a maze with dwindling air and rising water'},
+          {id:'c2s5_2', text:'Must find way out through a forgotten temple'},
+          {id:'c2s5_3', text:'Temple is a lair of servants of Juiblex'},
+          {id:'c2s5_4', text:'Black pudding guardian, gray oozes, and slime hazards throughout'}
+        ]
+      },
+      {
+        name: 'Set Encounter: Lost Tomb of Khaem',
+        items: [
+          {id:'c2s6_1', text:'Floating Netherese tomb suspended in an Underdark crevasse'},
+          {id:'c2s6_2', text:'Brysis of Khaem (wraith) + specters (former retainers) guard the tomb'},
+          {id:'c2s6_3', text:'Treasure includes DAWNBRINGER (sentient sun blade, intelligent weapon - hates undead)'},
+          {id:'c2s6_4', text:'Fargas Rumblefoot (from Silken Paths) may have pointed party here'}
+        ]
+      },
+      {
+        name: 'Pursuit Catches Up',
+        items: [
+          {id:'c2s7_1', text:'When pursuit hits 5: 2 drow scouts with hand crossbows + drow poison arrive first'},
+          {id:'c2s7_2', text:'After 1d6+4 rounds: Ilvara, Asha, Jorlan, and Shoor arrive with full force'},
+          {id:'c2s7_3', text:'If party flees successfully: pursuit drops to 4. If drow retreat after a fight: pursuit drops further'},
+          {id:'c2s7_4', text:'Drow try to CAPTURE not kill (knock to 0 HP, stable but unconscious)'}
+        ]
+      }
+    ]
+  },
+  {
+    title: 'Chapter 3: The Darklake',
+    sections: [
+      {
+        name: 'Darklake Travel',
+        items: [
+          {id:'c3s1_1', text:'Transition to water travel. No wind = row at 1.5 mph or float at 1 mph'},
+          {id:'c3s1_2', text:'Rowing 8+ hours = forced march (exhaustion checks)'},
+          {id:'c3s1_3', text:'Check encounters every 4 hours (use Darklake tables, not Underdark tables!)'},
+          {id:'c3s1_4', text:'Swimming: encounter check every HOUR. DC 10 Con/hr or gain exhaustion level'},
+          {id:'c3s1_5', text:'Navigation requires guide (Shuushar) or map'}
+        ]
+      },
+      {
+        name: 'Approaching Sloobludop',
+        items: [
+          {id:'c3s2_1', text:'The Day\'s Catch: 8 kuo-toa + 1 kuo-toa monitor ambush the party'},
+          {id:'c3s2_2', text:'They try to CAPTURE, not kill (offerings for the Deep Father)'},
+          {id:'c3s2_3', text:'Bound with gut cords (2 HP, DC 17 Str to break)'}
+        ]
+      },
+      {
+        name: 'The Enemy of My Enemy',
+        items: [
+          {id:'c3s3_1', text:'Ploopploopeen\'s patrol (6 kuo-toa, 2 monitors) encounters the party'},
+          {id:'c3s3_2', text:'If party was captured: Ploopploopeen\'s forces free them from Deep Father captors'},
+          {id:'c3s3_3', text:'Ploopploopeen explains situation in Undercommon (needs Stool or Shuushar to translate)'},
+          {id:'c3s3_4', text:'Religious schism: Sea Mother (Blibdoolpoolp) vs. Deep Father (Leemooggoogoon = Demogorgon)'},
+          {id:'c3s3_5', text:'His daughter Bloppblippodd declared herself archpriest of the Deep Father'},
+          {id:'c3s3_6', text:'Deep Father faction has been making blood sacrifices into the Darklake'}
+        ]
+      },
+      {
+        name: 'Exploring Sloobludop',
+        items: [
+          {id:'c3s4_1', text:'General features: total darkness, rickety bridges/platforms (d6, on 1 = breaks/flips at normal speed), kuo-toa speak Undercommon only'},
+          {id:'c3s4_2', text:'Kuo-toa behavior: darting movements, walking in circles, never blinking, 25% sleepwalking at any time'},
+          {id:'c3s4_3', text:'Area 1 - Gates: bone-hook netting walls. DC 15 Acrobatics through netting (fail: 1d8 piercing + restrained, DC 12 Str to escape). 4 kuo-toa whips guard each gate'},
+          {id:'c3s4_4', text:'Area 2 - Docks: 6 keelboats. DC 16 Stealth to steal one. Kuo-toa can sense invisible creatures'},
+          {id:'c3s4_5', text:'Area 3 - Shrine of Sea Mother: 9ft statue (humanoid body + crayfish head/claws). 4 kuo-toa monitors guard. Offerings expected. Treasure: 500 cp, 2000 sp, 150 gp, 27 pp, 1000 gp in pearls, 2 potions of healing, potion of water breathing, scroll of light'},
+          {id:'c3s4_6', text:'Area 4 - Altar of Deep Father: stretched hide manta idol + dead manta + octopuses. Blood-stained altar. Kuo-toa whip Klibdoloogut + 2 monitors. Bloppblippodd lives nearby. Duergar prisoner Hemeth (arms smuggler)'}
+        ]
+      },
+      {
+        name: 'Baiting the Hook',
+        items: [
+          {id:'c3s5_1', text:'Ploopploopeen proposes: use party as fake offering / "peace token" to Bloppblippodd'},
+          {id:'c3s5_2', text:'Actually an infiltration - party disrupts Deep Father rituals, Sea Mother faction attacks simultaneously'},
+          {id:'c3s5_3', text:'If party refuses: Ploopploopeen tries to turn them over anyway as bait'},
+          {id:'c3s5_4', text:'Either way, kuo-toa don\'t bind or disarm the party (they underestimate surface dwellers)'}
+        ]
+      },
+      {
+        name: 'The Offering & Ritual',
+        items: [
+          {id:'c3s6_1', text:'Escorted to Altar of Deep Father. Ploopploopeen presents party as offerings'},
+          {id:'c3s6_2', text:'Bloppblippodd accepts: "May their blood nourish the Deep Father!"'},
+          {id:'c3s6_3', text:'Kuo-toa parade around altar, wading through shallows, chanting'},
+          {id:'c3s6_4', text:'Party herded toward blood-stained depression with grate (20ft from altar)'},
+          {id:'c3s6_5', text:'Ploopploopeen suddenly attacks Bloppblippodd with his scepter'},
+          {id:'c3s6_6', text:'Faction combat erupts. Guards around the party are SURPRISED (cannot act in round 1)'}
+        ]
+      },
+      {
+        name: 'Demogorgon Rises!',
+        items: [
+          {id:'c3s7_1', text:'Round 3: kuo-toa in the shallows cry out, are pulled under, water foams red with blood'},
+          {id:'c3s7_2', text:'Dozens of ixitxachitl attack anyone in the water (drawn by the ritual blood)'},
+          {id:'c3s7_3', text:'Bloppblippodd screams "Leemooggoogoon!" as Ploopploopeen strikes the final blow'},
+          {id:'c3s7_4', text:'DEMOGORGON EMERGES: Two enormous baboon heads, massive tentacles, 30+ feet tall, burning red eyes. The Prince of Demons.'},
+          {id:'c3s7_5', text:'Each PC: DC 13 Charisma save or gain one level of madness'},
+          {id:'c3s7_6', text:'All kuo-toa incapacitated for 1d10 minutes, weeping and crying "Leemooggoogoon!"'},
+          {id:'c3s7_7', text:'Demogorgon reaches shore in 4 rounds, begins smashing docks and buildings'},
+          {id:'c3s7_8', text:'PARTY MUST FLEE. By land: d20 on 17-20 = 2d4 kuo-toa attack during escape. By water: steal boats, dodge ixitxachitl, possible tentacle near-miss DC 10 Str/Dex or thrown overboard'},
+          {id:'c3s7_9', text:'Award 400 XP (divided among party) for surviving Demogorgon\'s arrival'}
+        ]
+      }
+    ]
+  }
+];
+
+function renderChapterGuide() {
+  const container = document.getElementById('chapter-guide');
+  let html = '';
+  CHAPTERS.forEach(ch => {
+    html += `<details><summary style="font-size:1.1rem">${ch.title}</summary><div class="detail-body">`;
+    ch.sections.forEach(sec => {
+      if (sec.type === 'reference') {
+        html += `<div class="section-title2">${sec.name}</div>${sec.content}`;
+      } else {
+        html += `<div class="section-title2">${sec.name}</div>`;
+        sec.items.forEach(item => {
+          const checked = S.chapterChecks[item.id] ? 'checked' : '';
+          html += `<div class="checklist-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" id="cc-${item.id}" ${checked} onchange="toggleChapter('${item.id}',this)">
+            <label for="cc-${item.id}">${item.text}</label>
+          </div>`;
+        });
+      }
+    });
+    html += `</div></details>`;
+  });
+  container.innerHTML = html;
+}
+
+function toggleChapter(id, el) {
+  S.chapterChecks[id] = el.checked;
+  el.closest('.checklist-item').classList.toggle('checked', el.checked);
+  saveState();
+}
+
+// ======================== NPCs ========================
+const ALL_CHARS = [
+  {id:'bramble', name:'Bramble', player:'Shey', type:'party'},
+  {id:'cassian', name:'Cassian', player:'Keenan', type:'party'},
+  {id:'ede', name:'Ede', player:'Glenn', type:'party'},
+  {id:'rowan', name:'Rowan', player:'Logan', type:'party'},
+  {id:'jebbie', name:'Jebbie', player:'Efrem', type:'party'}
+];
+
+const NPC_DATA = [
+  {id:'shuushar', name:'Shuushar the Awakened', race:'Kuo-toa', runBy:'DM', align:'LN', type:'companion', color:'green',
+    travel:'Navigating (poorly at first, better near Darklake). Pacifist. Will not fight under any circumstances.',
+    talk:'"Violence is never the answer. The water will show us the way."',
+    secret:'Genuinely believes in nonviolence - this is real, not an act. Wants to return to Sloobludop to spread his philosophy. NOT aware of the religious civil war happening there. Will be devastated by what he finds.'},
+  {id:'buppido', name:'Buppido', race:'Derro', runBy:'Efrem', align:'CE (hidden)', type:'companion', color:'purple-border',
+    travel:'Helpful. Too helpful. Volunteers for tasks, offers advice, builds trust with everyone.',
+    talk:'"Let me take watch. You all need rest more than I do."',
+    secret:'SERIAL KILLER. Believes he is the derro god Diinkarazan reborn. Will murder NPCs one by one when opportunity arises, carefully arranging their organs in ritual patterns. Completely fearless because he believes he is divine. Murder timeline: build trust (days 1-5) \u2192 first kill \u2192 second kill \u2192 confrontation.'},
+  {id:'derendil', name:'Prince Derendil', race:'Quaggoth', runBy:'Glenn', align:'CN', type:'companion', color:'green',
+    travel:'Guards the rear. Complains about the indignity of his situation. Refers to himself as an elven prince.',
+    talk:'"When I am restored to my true form, I shall reward your loyalty handsomely."',
+    secret:'Simply mad. Fraz-Urb\'luu gave him false memories of being an elven prince named Derendil of the kingdom of Nelrindenvane. The kingdom doesn\'t exist. He is and always has been a quaggoth. Confronting him with the truth triggers murderous berserker rage.'},
+  {id:'ront', name:'Ront', race:'Orc', runBy:'Logan', align:'CE', type:'companion', color:'green',
+    travel:'Complains constantly. Eats more than his share. Bullies smaller NPCs (especially Stool).',
+    talk:'"This is stupid. We should just fight our way out."',
+    secret:'A coward underneath the bluster. Fled from dwarves in a previous battle. Deeply ashamed of his cowardice. Will flee combat if things get genuinely bad, confirming his worst fear about himself.'},
+  {id:'stool', name:'Stool', race:'Myconid Sprout', runBy:'Shey', align:'LN', type:'companion', color:'green',
+    travel:'Clings to Bramble. Uses rapport spores for telepathic communication (60ft range). Terrified of everything.',
+    talk:'(Communicates through spores: feelings, images, simple concepts. Cannot speak.)',
+    secret:'Wants desperately to go home to Neverlight Grove. Innocent and trusting. The party\'s emotional anchor - players will want to protect this little mushroom. Not aware that Zuggtmoy has corrupted Neverlight Grove.'},
+  {id:'eldeth', name:'Eldeth Feldrun', race:'Shield Dwarf', runBy:'DM', align:'LG', type:'companion', color:'green',
+    travel:'Watches flanks. Fires shortbow competently. Practical and blunt. No nonsense.',
+    talk:'"Less talking, more walking. The drow are behind us."',
+    secret:'+5 Survival bonus. Wants to reach the surface or Gauntlgrym. If she dies, her last request is that someone carry word to her family in Gauntlgrym. Most likely NPC to sacrifice herself heroically for the party.'},
+  {id:'topsy', name:'Topsy', race:'Deep Gnome', runBy:'DM', align:'CN', type:'companion', color:'purple-border',
+    travel:'Sticks close to Turvy. Quiet. Avoids any source of light resembling moonlight. Whispers.',
+    talk:'"We should keep moving. We should not stop here."',
+    secret:'WERERAT. She and Turvy are both infected with lycanthropy. Hiding it desperately. May transform under extreme stress or if exposed to bright light. Will try to leave the group rather than be discovered.'},
+  {id:'turvy', name:'Turvy', race:'Deep Gnome', runBy:'DM', align:'CN', type:'companion', color:'purple-border',
+    travel:'Follows Topsy silently. Even quieter than his sister. Twitchy. Avoids physical contact.',
+    talk:'(Rarely speaks. Nods. Points.)',
+    secret:'WERERAT. Same as Topsy. May leave the group if threatened or if their condition is exposed. More likely to attack in rat form if cornered.'},
+  {id:'sarith', name:'Sarith Kzekarit', race:'Drow', runBy:'DM', align:'CN', type:'companion', color:'green', dead:true, deathNote:'Killed by vrock - Session 3',
+    travel:'(DEAD)', talk:'(DEAD)',
+    secret:'Was infected with Zuggtmoy\'s spores. Pushed party toward Neverlight Grove because the spores compelled him.'},
+  {id:'jimjar', name:'Jimjar', race:'Deep Gnome', runBy:'DM', align:'CN', type:'companion', color:'green', dead:true, deathNote:'Killed in webs - Session 1',
+    travel:'(DEAD)', talk:'(DEAD)',
+    secret:'Compulsive gambler. Wanted to reach Blingdenstone. May have been an avatar of a trickster god (Garl Glittergold).'},
+  {id:'ilvara', name:'Ilvara Mizzrym', race:'Drow', runBy:'DM', align:'NE', type:'enemy', color:'red',
+    travel:'N/A - Pursuing the party',
+    talk:'"You belong to Lolth. Running only delays the inevitable."',
+    secret:'Drow priestess of Lolth, commander of Velkynvelve. Wields a scourge and tentacle rod. Pursues the escaped prisoners relentlessly to avoid disgrace. Will not stop until they are recaptured or she is dead.'},
+  {id:'shoor', name:'Shoor Vandree', race:'Drow', runBy:'DM', align:'NE', type:'enemy', color:'red',
+    travel:'N/A - With Ilvara\'s pursuit party',
+    talk:'"Kneel before your betters, surface filth."',
+    secret:'Drow elite warrior, Ilvara\'s lieutenant and lover. Arrogant and cruel. Carries a wand of viscid globs (sticky restraining shots). Replaced Jorlan as Ilvara\'s favorite after Jorlan was maimed.'},
+  {id:'asha', name:'Asha Vandree', race:'Drow', runBy:'DM', align:'NE', type:'enemy', color:'red',
+    travel:'N/A - With Ilvara\'s pursuit party',
+    talk:'(Speaks softly, watches carefully)',
+    secret:'Junior drow priestess. Shows sympathy to Jorlan - but this is manipulation, not genuine care. She\'s positioning herself for advancement by exploiting Jorlan\'s bitterness toward Ilvara.'},
+  {id:'jorlan', name:'Jorlan Duskryn', race:'Drow', runBy:'DM', align:'NE', type:'neutral', color:'yellow',
+    travel:'N/A - Complex loyalties',
+    talk:'"(Bitter silence. A meaningful glance.)"',
+    secret:'Maimed drow warrior. Acid scarred his face and one arm - now has disadvantage on attacks and Dex checks. Hates Ilvara for replacing him with Shoor. Hates Shoor for taking his place. POTENTIAL ESCAPE ALLY through Jorlan\'s Gambit - will secretly help prisoners escape to spite Ilvara.'},
+  {id:'ploopploopeen', name:'Ploopploopeen', race:'Kuo-toa', runBy:'DM', align:'NE', type:'ch3', color:'yellow',
+    travel:'N/A - Sloobludop',
+    talk:'"Help us destroy the heretics of the Deep Father, and we shall aid your passage across the Darklake."',
+    secret:'Kuo-toa archpriest of the Sea Mother (Blibdoolpoolp). Appears helpful but is USING the party as pawns and bait. His plan: present the party as "offerings" to get close to Bloppblippodd, then attack. He doesn\'t care if the party survives the chaos.'},
+  {id:'bloppblippodd', name:'Bloppblippodd', race:'Kuo-toa', runBy:'DM', align:'CE', type:'ch3', color:'red',
+    travel:'N/A - Sloobludop',
+    talk:'"The Deep Father hungers! LEEMOOGGOOGOON!"',
+    secret:'Kuo-toa archpriest of the Deep Father (actually Demogorgon). Ploopploopeen\'s daughter who turned against the Sea Mother. Her blood rituals and the collective belief of her followers are unknowingly summoning the real Demogorgon. Religious fanatic who will die for her faith.'}
+];
+
+const RELATIONSHIP_TENSIONS = [
+  'Ront bullies Stool and hates Eldeth (orc/dwarf tribal enmity)',
+  'Buppido builds trust with everyone (setting up his murder timeline)',
+  'Topsy & Turvy hide their lycanthropy, avoid close contact with everyone',
+  'Prince Derendil fights with savage quaggoth ferocity, then feels shame and regret',
+  'Shuushar refuses ALL violence, even self-defense (frustrates the party)',
+  'Shoor swaggers over Jorlan at every opportunity; Jorlan seethes in silence',
+  'Asha manipulates Jorlan\'s bitterness toward Ilvara for her own advancement'
+];
+
+function renderNPCs(filter) {
+  const container = document.getElementById('npc-container');
+  let html = '';
+
+  // Party members always at top
+  if (filter === 'party' || filter === 'all') {
+    html += `<div class="section-title">Party Members</div>`;
+    ALL_CHARS.forEach(ch => {
+      const hp = S.partyHP[ch.id] || {cur:0, max:0};
+      const mad = S.partyMadness[ch.id] || 0;
+      const exh = S.partyExhaustion[ch.id] || 0;
+      const notes = S.partyNotes[ch.id] || '';
+      html += `<div class="card green npc-card">
+        <div class="npc-header">
+          <span class="npc-name">${ch.name}</span>
+          <span class="npc-race">(${ch.player})</span>
+        </div>
+        <div class="hp-tracker">
+          HP: <input type="number" value="${hp.cur}" min="0" onchange="updatePartyHP('${ch.id}','cur',this.value)">
+          / <input type="number" value="${hp.max}" min="0" onchange="updatePartyHP('${ch.id}','max',this.value)">
+          &nbsp; Mad: <b>${mad}</b>
+          <button class="sb-btn" onclick="adjustPartyCondition('${ch.id}','madness',-1)">-</button>
+          <button class="sb-btn" onclick="adjustPartyCondition('${ch.id}','madness',1)">+</button>
+          &nbsp; Exh: <b>${exh}</b>
+          <button class="sb-btn" onclick="adjustPartyCondition('${ch.id}','exhaustion',-1)">-</button>
+          <button class="sb-btn" onclick="adjustPartyCondition('${ch.id}','exhaustion',1)">+</button>
+        </div>
+        <div style="margin-top:4px"><textarea rows="1" style="width:100%" placeholder="Notes..." oninput="S.partyNotes['${ch.id}']=this.value;saveState()">${notes}</textarea></div>
+      </div>`;
+    });
+  }
+
+  // NPCs
+  const showTypes = {
+    'party': [],
+    'with': ['companion'],
+    'enemies': ['enemy'],
+    'all': ['companion','enemy','neutral','ch3']
+  };
+  const types = showTypes[filter] || showTypes.all;
+
+  if (types.length > 0) {
+    const groups = [
+      {label: 'NPC Companions', types: ['companion']},
+      {label: 'Enemies', types: ['enemy']},
+      {label: 'Neutral / Complex', types: ['neutral']},
+      {label: 'Chapter 3 NPCs', types: ['ch3']}
+    ];
+    groups.forEach(g => {
+      const npcs = NPC_DATA.filter(n => g.types.includes(n.type) && types.includes(n.type));
+      if (npcs.length === 0) return;
+      html += `<div class="section-title">${g.label}</div>`;
+      npcs.forEach(n => {
+        const isDead = n.dead || (S.npcStatus[n.id] === 'dead');
+        const status = S.npcStatus[n.id] || (n.dead ? 'dead' : 'alive');
+        const notes = S.npcNotes[n.id] || '';
+        html += `<div class="card ${n.color} npc-card ${isDead ? 'dead-card' : ''}">
+          <div class="npc-header">
+            <span class="npc-name">${n.name}</span>
+            <span class="npc-race">${n.race} | ${n.runBy} | ${n.align}</span>
+            ${n.dead ? `<span class="npc-badge badge-killed">KILLED - ${n.deathNote}</span>` : ''}
+            ${!n.dead ? `<select onchange="S.npcStatus['${n.id}']=this.value;saveState();renderNPCs('${filter}')">
+              <option value="alive" ${status==='alive'?'selected':''}>Alive</option>
+              <option value="injured" ${status==='injured'?'selected':''}>Injured</option>
+              <option value="separated" ${status==='separated'?'selected':''}>Separated</option>
+              <option value="dead" ${status==='dead'?'selected':''}>Dead</option>
+              <option value="departed" ${status==='departed'?'selected':''}>Departed</option>
+            </select>` : ''}
+          </div>
+          <div class="npc-row"><b>During Travel:</b> ${n.travel}</div>
+          <div class="npc-row"><b>If Talked To:</b> ${n.talk}</div>
+          <div>
+            <span class="secret-toggle" onclick="this.nextElementSibling.classList.toggle('open')">[ SECRET - click to reveal ]</span>
+            <div class="secret-content">${n.secret}</div>
+          </div>
+          <div style="margin-top:4px"><textarea rows="1" style="width:100%" placeholder="Session notes..." oninput="S.npcNotes['${n.id}']=this.value;saveState()">${notes}</textarea></div>
+        </div>`;
+      });
+    });
+  }
+
+  // Relationship tensions
+  if (filter === 'all' || filter === 'with') {
+    html += `<div class="section-title">Relationship Tensions</div><div class="card yellow">`;
+    RELATIONSHIP_TENSIONS.forEach(r => { html += `<div style="padding:2px 0">\u2022 ${r}</div>`; });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function filterNPCs(filter, btn) {
+  document.querySelectorAll('#tab-npcs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNPCs(filter);
+}
+
+function updatePartyHP(id, field, val) {
+  if (!S.partyHP[id]) S.partyHP[id] = {cur:0, max:0};
+  S.partyHP[id][field] = parseInt(val) || 0;
+  saveState();
+}
+
+function adjustPartyCondition(id, type, delta) {
+  if (type === 'madness') {
+    S.partyMadness[id] = Math.max(0, Math.min(3, (S.partyMadness[id]||0) + delta));
+  } else {
+    S.partyExhaustion[id] = Math.max(0, Math.min(6, (S.partyExhaustion[id]||0) + delta));
+  }
+  saveState();
+  renderNPCs(document.querySelector('#tab-npcs .tab-btn.active')?.textContent.toLowerCase() === 'with party' ? 'with' : 'party');
+}
+
+// ======================== TRACKERS ========================
+const PURSUIT_LOWER = [
+  {id:'pl1', text:'Fast pace for the day'},
+  {id:'pl2', text:'Cover trail: DC 16 Survival check'},
+  {id:'pl3', text:'Cross underground stream or waterway'},
+  {id:'pl4', text:'Party splits into separate groups'},
+  {id:'pl5', text:'Cliff and ladder: pull up ladder behind you'},
+  {id:'pl6', text:'Lava swell blocks passage'},
+  {id:'pl7', text:'Trick/bribe creature to delay drow'},
+  {id:'pl8', text:'Cut rope bridge after crossing'},
+  {id:'pl9', text:'Rockfall blocks passage'}
+];
+
+const PURSUIT_RAISE = [
+  {id:'pr1', text:'Creature encounter not fully avoided'},
+  {id:'pr2', text:'Slow pace for the day'},
+  {id:'pr3', text:'Drow scout escapes after spotting party'},
+  {id:'pr4', text:'Party stays in one place for a day+'},
+  {id:'pr5', text:'Obvious trail left (fire, loud combat)'},
+  {id:'pr6', text:'Crystal clusters harvested'},
+  {id:'pr7', text:'High ledge traversal'}
+];
+
+const SIGNS_OF_PURSUIT = [
+  'Crossbow bolt embedded in a fungus stalk',
+  'Fresh boot prints in the mud (pointed toes = drow)',
+  'A still-warm campsite with spider silk bedrolls',
+  'Faint Undercommon whispers echoing from behind',
+  'Spider silk tripwire across the passage (drow alarm)',
+  'The acrid smell of drow poison on a broken vial'
+];
+
+function renderPursuitTracker() {
+  let html = `<div id="pursuit-display" class="pursuit-display pursuit-${S.pursuit}">${S.pursuit}</div>`;
+  html += `<div style="text-align:center;margin-bottom:10px">
+    <button class="sb-btn" onclick="adjustState('pursuit',-1)" style="width:36px;height:36px;font-size:1.2rem">-</button>
+    <button class="sb-btn" onclick="adjustState('pursuit',1)" style="width:36px;height:36px;font-size:1.2rem">+</button>
+    <button onclick="S.pursuit=4;saveState();updateStatusBar();renderPursuitTracker()" style="margin-left:8px;background:var(--orange)">Reset to 4</button>
+  </div>`;
+
+  html += `<div class="section-title2">What Lowers Pursuit (-1 each)</div>`;
+  PURSUIT_LOWER.forEach(item => {
+    const checked = S.pursuitLower[item.id] ? 'checked' : '';
+    html += `<div class="checklist-item ${checked?'checked':''}">
+      <input type="checkbox" ${checked} onchange="S.pursuitLower['${item.id}']=this.checked;this.closest('.checklist-item').classList.toggle('checked',this.checked);saveState()">
+      <label>${item.text}</label>
+    </div>`;
+  });
+
+  html += `<div class="section-title2">What Raises Pursuit (+1 each)</div>`;
+  PURSUIT_RAISE.forEach(item => {
+    const checked = S.pursuitRaise[item.id] ? 'checked' : '';
+    html += `<div class="checklist-item ${checked?'checked':''}">
+      <input type="checkbox" ${checked} onchange="S.pursuitRaise['${item.id}']=this.checked;this.closest('.checklist-item').classList.toggle('checked',this.checked);saveState()">
+      <label>${item.text}</label>
+    </div>`;
+  });
+
+  html += `<div class="card red" style="margin-top:10px">
+    <div class="section-title2" style="color:var(--red)">When Pursuit Hits 5</div>
+    <ul style="margin-left:16px;font-size:.9rem">
+      <li>2 drow scouts arrive with hand crossbows + drow poison</li>
+      <li>After 1d6+4 rounds: Ilvara, Asha, Jorlan, Shoor arrive with full force</li>
+      <li>If party flees successfully: pursuit drops to 4</li>
+      <li>If drow retreat after fight: pursuit drops further</li>
+      <li>Drow try to CAPTURE (knock to 0 HP, not kill)</li>
+    </ul>
+  </div>`;
+
+  html += `<div class="card yellow" style="margin-top:8px">
+    <div class="section-title2">Signs of Pursuit (Atmosphere)</div>
+    <ul style="margin-left:16px;font-size:.9rem">`;
+  SIGNS_OF_PURSUIT.forEach(s => { html += `<li>${s}</li>`; });
+  html += `</ul></div>`;
+
+  document.getElementById('pursuit-tracker').innerHTML = html;
+}
+
+function renderRationsTracker() {
+  const allNames = ALL_CHARS.map(c=>c.name).concat(NPC_DATA.filter(n=>!n.dead && n.type==='companion').map(n=>n.name.split(' ')[0]));
+  let html = `<table><tr><th>Character</th>`;
+  for (let d = 1; d <= 20; d++) html += `<th>D${d}</th>`;
+  html += `</tr>`;
+  allNames.forEach(name => {
+    html += `<tr><td style="white-space:nowrap;font-weight:600">${name}</td>`;
+    for (let d = 1; d <= 20; d++) {
+      const key = `${name}_${d}`;
+      const checked = S.rationGrid[key] ? 'checked' : '';
+      html += `<td><input type="checkbox" ${checked} onchange="S.rationGrid['${key}']=this.checked;saveState()" style="width:14px;height:14px"></td>`;
+    }
+    html += `</tr>`;
+  });
+  html += `<tr style="background:var(--surface2)"><td style="font-weight:700">Rations Left</td>`;
+  for (let d = 1; d <= 20; d++) {
+    const key = `rations_day_${d}`;
+    const val = S.rationGrid[key] !== undefined ? S.rationGrid[key] : '';
+    html += `<td><input type="number" value="${val}" min="0" style="width:35px;font-size:.75rem;padding:1px" onchange="S.rationGrid['${key}']=this.value;saveState()"></td>`;
+  }
+  html += `</tr></table>`;
+  html += `<div class="card" style="margin-top:8px;font-size:.85rem">
+    <b>Rules:</b> Foraging DC 15 (Slow pace = DC 10). Success = 1d6 + WIS modifier lbs of food. Goodberry = 10 berries per casting. Starvation: after 3 + CON modifier days without food, gain 1 level of exhaustion per day.
+  </div>`;
+  document.getElementById('rations-tracker').innerHTML = html;
+}
+
+function renderMarchOrder() {
+  const positions = ['Front','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th','Rear'];
+  let html = `<div class="march-grid">`;
+  html += `<div><div class="section-title2">Single File</div>`;
+  positions.forEach((p, i) => {
+    html += `<div style="display:flex;gap:4px;margin-bottom:2px;align-items:center">
+      <span style="width:40px;font-size:.8rem;color:var(--text-muted)">${p}</span>
+      <input type="text" value="${S.marchSingle[i]||''}" style="flex:1" placeholder="..." onchange="S.marchSingle[${i}]=this.value;saveState()">
+    </div>`;
+  });
+  html += `</div><div><div class="section-title2">Two Abreast</div>`;
+  positions.forEach((p, i) => {
+    html += `<div style="display:flex;gap:4px;margin-bottom:2px;align-items:center">
+      <span style="width:40px;font-size:.8rem;color:var(--text-muted)">${p}</span>
+      <input type="text" value="${S.marchDouble[i]||''}" style="flex:1" placeholder="..." onchange="S.marchDouble[${i}]=this.value;saveState()">
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="section-title2">Daily Role Assignments</div>`;
+  const roles = [
+    {key:'navigator', label:'Navigator', note:'DC 10 Survival. Slow +5, Fast -5. Fail = lost 1d6 hrs.'},
+    {key:'forager1', label:'Forager 1', note:'DC 15 Survival (Slow = DC 10). Success = 1d6+WIS lbs.'},
+    {key:'forager2', label:'Forager 2', note:'Same as above. Max 2 foragers.'},
+    {key:'scout', label:'Scout / Lookout', note:'Passive Perception for spotting threats/terrain.'},
+    {key:'trail', label:'Trail Cover', note:'DC 16 Survival to hide tracks. Pursuit -1 on success.'},
+    {key:'mapper', label:'Mapper', note:'Helps avoid retracing steps if lost.'}
+  ];
+  roles.forEach(r => {
+    html += `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+      <span style="width:100px;font-weight:600;font-size:.85rem">${r.label}:</span>
+      <input type="text" value="${S.roles[r.key]||''}" style="flex:1" placeholder="Assign..." onchange="S.roles['${r.key}']=this.value;saveState()">
+      <span style="font-size:.75rem;color:var(--text-muted);max-width:200px">${r.note}</span>
+    </div>`;
+  });
+
+  document.getElementById('march-order').innerHTML = html;
+}
+
+function renderConditionTracker() {
+  const madLabels = ['Sane','Short-term (1d10 min)','Long-term (1d10\u00d710 hrs)','Indefinite'];
+  const exhLabels = ['None','Disadv ability checks','Speed halved','Disadv attacks & saves','HP max halved','Speed 0','DEATH'];
+  const allEntities = ALL_CHARS.map(c=>({id:c.id,name:c.name})).concat(
+    NPC_DATA.filter(n=>!n.dead && n.type==='companion').map(n=>({id:n.id,name:n.name.split(' ')[0]}))
+  );
+  let html = `<table><tr><th>Character</th><th>Madness</th><th></th><th>Exhaustion</th><th></th></tr>`;
+  allEntities.forEach(e => {
+    const mad = S.partyMadness[e.id] || 0;
+    const exh = S.partyExhaustion[e.id] || 0;
+    html += `<tr>
+      <td style="font-weight:600">${e.name}</td>
+      <td>
+        <button class="sb-btn" onclick="adjustCondition('${e.id}','madness',-1)">-</button>
+        <b>${mad}</b>
+        <button class="sb-btn" onclick="adjustCondition('${e.id}','madness',1)">+</button>
+      </td>
+      <td style="font-size:.8rem;color:var(--text-muted)">${madLabels[mad]}</td>
+      <td>
+        <button class="sb-btn" onclick="adjustCondition('${e.id}','exhaustion',-1)">-</button>
+        <b style="${exh>=5?'color:var(--red)':''}">${exh}</b>
+        <button class="sb-btn" onclick="adjustCondition('${e.id}','exhaustion',1)">+</button>
+      </td>
+      <td style="font-size:.8rem;color:var(--text-muted)">${exhLabels[exh]}</td>
+    </tr>`;
+  });
+  html += `</table>`;
+  document.getElementById('condition-tracker').innerHTML = html;
+}
+
+function adjustCondition(id, type, delta) {
+  if (type === 'madness') {
+    S.partyMadness[id] = Math.max(0, Math.min(3, (S.partyMadness[id]||0) + delta));
+  } else {
+    S.partyExhaustion[id] = Math.max(0, Math.min(6, (S.partyExhaustion[id]||0) + delta));
+  }
+  saveState();
+  renderConditionTracker();
+}
+
+function renderInitiativeTracker() {
+  let html = `<div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
+    <input type="text" id="init-name" placeholder="Name" style="flex:1;min-width:100px">
+    <input type="number" id="init-val" placeholder="Init" style="width:60px">
+    <button onclick="addInitiative()">Add</button>
+    <button onclick="S.initiative=[];S.initTurn=0;saveState();renderInitiativeTracker()">Clear</button>
+    <button onclick="advanceTurn()">Next Turn</button>
+  </div>`;
+  const sorted = [...S.initiative].sort((a,b) => b.val - a.val);
+  sorted.forEach((entry, i) => {
+    const isCurrent = i === S.initTurn;
+    html += `<div class="init-entry ${isCurrent ? 'current-turn' : ''}">
+      <span class="init-val">${entry.val}</span>
+      <span style="flex:1">${entry.name}</span>
+      ${isCurrent ? '<span style="color:var(--accent);font-weight:700">\u25B6</span>' : ''}
+      <button onclick="removeInitiative(${S.initiative.indexOf(entry)})" style="font-size:.75rem;padding:2px 6px">\u2716</button>
+    </div>`;
+  });
+  document.getElementById('initiative-tracker').innerHTML = html;
+}
+
+function addInitiative() {
+  const name = document.getElementById('init-name').value.trim();
+  const val = parseInt(document.getElementById('init-val').value) || 0;
+  if (!name) return;
+  S.initiative.push({name, val});
+  S.initiative.sort((a,b) => b.val - a.val);
+  saveState();
+  renderInitiativeTracker();
+  document.getElementById('init-name').value = '';
+  document.getElementById('init-val').value = '';
+}
+
+function removeInitiative(idx) {
+  S.initiative.splice(idx, 1);
+  if (S.initTurn >= S.initiative.length) S.initTurn = 0;
+  saveState();
+  renderInitiativeTracker();
+}
+
+function advanceTurn() {
+  if (S.initiative.length === 0) return;
+  S.initTurn = (S.initTurn + 1) % S.initiative.length;
+  saveState();
+  renderInitiativeTracker();
+}
+
+// ======================== REFERENCE ========================
+function renderReference() {
+  const sections = [
+    {
+      title: 'Travel Pace',
+      body: `<table>
+        <tr><th>Pace</th><th>Distance/Day</th><th>Effect</th></tr>
+        <tr><td>Fast</td><td>8 miles</td><td>-5 passive Perception, no foraging allowed</td></tr>
+        <tr><td>Normal</td><td>6 miles</td><td>No modifiers</td></tr>
+        <tr><td>Slow</td><td>4 miles</td><td>Can use Stealth, foraging DC reduced by 5</td></tr>
+      </table>`
+    },
+    {
+      title: 'Navigation',
+      body: `<p>Daily navigation check: <b>DC 10 Survival</b>. Slow pace grants +5. Fast pace imposes -5.</p>
+      <p><b>Failure:</b> Party is lost for 1d6 hours (wasted travel time, additional encounter checks).</p>
+      <p><b>Shuushar:</b> Can navigate near the Darklake. <b>Eldeth:</b> +5 Survival bonus.</p>
+      <p>Navigator cannot also forage or perform other travel activities.</p>`
+    },
+    {
+      title: 'Foraging',
+      body: `<p><b>DC 15 Survival</b> (Slow pace = DC 10). Success = <b>1d6 + WIS modifier</b> lbs of food.</p>
+      <p><b>Goodberry:</b> Creates 10 berries, each provides 1 day of nourishment. 1st-level spell, requires material components.</p>
+      <p><b>Creature food yields:</b> Tiny 1 lb, Small 4 lbs, Medium 16 lbs, Large 32 lbs.</p>
+      <p><b>Spoiled meat:</b> Con save to keep it down. Wis save vs. gaining a level of madness from the Underdark taint.</p>
+      <p>Maximum 2 foragers per day. Foragers cannot also navigate or keep watch.</p>`
+    },
+    {
+      title: 'Exhaustion & Starvation',
+      body: `<table>
+        <tr><th>Level</th><th>Effect</th></tr>
+        <tr><td>1</td><td>Disadvantage on ability checks</td></tr>
+        <tr><td>2</td><td>Speed halved</td></tr>
+        <tr><td>3</td><td>Disadvantage on attack rolls and saving throws</td></tr>
+        <tr><td>4</td><td>Hit point maximum halved</td></tr>
+        <tr><td>5</td><td>Speed reduced to 0</td></tr>
+        <tr><td>6</td><td>DEATH</td></tr>
+      </table>
+      <p style="margin-top:6px"><b>Starvation:</b> After 3 + CON modifier days without food (minimum 1), gain 1 level of exhaustion at the end of each additional day. A normal day of eating resets the count.</p>
+      <p><b>Dehydration:</b> After 1 day without water (or half day in extreme heat), DC 15 Con save at end of day or gain 1 exhaustion. Disadvantage if already exhausted.</p>
+      <p><b>Recovery:</b> A long rest with sufficient food and water removes 1 level of exhaustion.</p>`
+    },
+    {
+      title: 'Madness',
+      body: `<p><b>3 Levels of Madness:</b></p>
+      <ul>
+        <li><b>Level 1 - Short-term:</b> Lasts 1d10 minutes. Frenzy, paranoia, catatonia, etc.</li>
+        <li><b>Level 2 - Long-term:</b> Lasts 1d10 \u00d7 10 hours. Compulsions, phobias, delusions.</li>
+        <li><b>Level 3 - Indefinite:</b> Permanent until cured. Personality-altering effects.</li>
+      </ul>
+      <p><b>Triggers:</b> Demonic encounters, certain terrain, eating spoiled food, Underdark stress, failed saves vs. madness effects.</p>
+      <p><b>Cures:</b> Remove curse or dispel evil and good for short/long-term. Greater restoration for indefinite. Calm emotions suppresses temporarily.</p>`
+    },
+    {
+      title: 'Faerzress',
+      body: `<ul>
+        <li>Creates areas of dim light (phosphorescent glow)</li>
+        <li>Advantage on saves vs. divination spells, or DC 15 Con to cast divination in the area</li>
+        <li>Teleportation: DC 15 Con save or take 1d10 force damage and the spell fails</li>
+        <li><b>Wild Magic:</b> When casting any spell in a faerzress zone, on a natural 1 on a d20 roll, trigger a Wild Magic Surge (roll on the Wild Magic table)</li>
+        <li>Cannot be dispelled. Ancient, pervasive magical radiation unique to the Underdark.</li>
+      </ul>`
+    },
+    {
+      title: 'Fungi of the Underdark',
+      body: `<p><b>DC 15 Nature</b> to identify any fungus. Failing by 5+ while tasting = poisoning risk.</p>
+      <p><b>Edible Fungi:</b></p>
+      <table>
+        <tr><th>Fungus</th><th>Description</th><th>Yield</th></tr>
+        <tr><td>Barrelstalk</td><td>Large barrel-shaped, stores water</td><td>1d4+4 gallons of water</td></tr>
+        <tr><td>Bluecap</td><td>Inky blue, grows in clusters</td><td>1d6+4 lbs, flour-like when dried</td></tr>
+        <tr><td>Fire Lichen</td><td>Warm orange, grows onite</td><td>1d6+4 lbs, spicy dried rations</td></tr>
+        <tr><td>Ripplebark</td><td>Shelf fungus, tough and stringy</td><td>1d6+4 lbs, bland but filling</td></tr>
+        <tr><td>Trillimac</td><td>Broad gray caps on thick stalks</td><td>1d6+4 lbs, tastes like bread</td></tr>
+        <tr><td>Waterorb</td><td>Bulbous, water-filled caps</td><td>1d6+4 lbs water</td></tr>
+        <tr><td>Zurkhwood</td><td>Massive tree-sized mushrooms</td><td>Building material, not eaten. Edible caps.</td></tr>
+      </table>
+      <p style="margin-top:6px"><b>Exotic Fungi:</b></p>
+      <table>
+        <tr><th>Fungus</th><th>Effect</th></tr>
+        <tr><td>Nightlight</td><td>Glows softly. Can be picked and used as dim torch for 24 hours.</td></tr>
+        <tr><td>Nilhogg's Nose</td><td>Pungent smell. DC 10 Con or poisoned 1 minute. Repels predators.</td></tr>
+        <tr><td>Ormu</td><td>Bioluminescent patches. If eaten, gain darkvision 60ft for 1d4 hours.</td></tr>
+        <tr><td>Timmask</td><td>"Devil's mushroom." Spores: DC 11 Con or poisoned + hallucinate 1d4 hours.</td></tr>
+        <tr><td>Tongue of Madness</td><td>Tongue-shaped. If eaten, compelled to speak aloud every thought for 1 hour (DC 12 Con).</td></tr>
+        <tr><td>Torchstalk</td><td>Tall, like a torch. Burns when lit (20ft bright, 20ft dim) for 24 hrs. 1-in-6 chance of exploding on ignition (1d10 fire, 10ft).</td></tr>
+      </table>`
+    },
+    {
+      title: 'Encounter Tables (Full Reference)',
+      body: `<p><b>Underdark Terrain (d20):</b></p>
+      <table>${UNDERDARK_TERRAIN.map(t=>`<tr><td style="width:30px">${t.roll}</td><td style="width:100px;font-weight:600">${t.name}</td><td style="font-size:.85rem">${t.desc}</td></tr>`).join('')}</table>
+      <p style="margin-top:10px"><b>Underdark Creatures (d20):</b></p>
+      <table>${UNDERDARK_CREATURES.map(c=>`<tr><td style="width:30px">${c.roll}</td><td style="width:100px;font-weight:600">${c.name}</td><td style="font-size:.85rem">${c.desc}</td></tr>`).join('')}</table>
+      <p style="margin-top:10px"><b>Darklake Terrain (d10):</b></p>
+      <table>${DARKLAKE_TERRAIN.map(t=>`<tr><td style="width:30px">${t.roll}</td><td style="width:100px;font-weight:600">${t.name}</td><td style="font-size:.85rem">${t.desc}</td></tr>`).join('')}</table>
+      <p style="margin-top:10px"><b>Darklake Creatures (d12):</b></p>
+      <table>${DARKLAKE_CREATURES.map(c=>`<tr><td style="width:30px">${c.roll}</td><td style="width:100px;font-weight:600">${c.name}</td><td style="font-size:.85rem">${c.desc}</td></tr>`).join('')}</table>`
+    },
+    {
+      title: 'Encounter Setup',
+      body: `<table>
+        <tr><th>d6</th><th>Space</th></tr>
+        <tr><td>1-2</td><td>Narrow tunnel (5 ft wide, single file only)</td></tr>
+        <tr><td>3-4</td><td>Standard passage (10 ft wide)</td></tr>
+        <tr><td>5-6</td><td>Open cavern (30 ft+, room to maneuver)</td></tr>
+      </table>
+      <table style="margin-top:6px">
+        <tr><th>d6</th><th>Light</th></tr>
+        <tr><td>1-3</td><td>Dim light (phosphorescent fungi or faerzress glow)</td></tr>
+        <tr><td>4-6</td><td>Total darkness</td></tr>
+      </table>
+      <p style="margin-top:6px"><b>Surprise:</b> Compare Stealth (or Dex checks for Slow pace) vs. enemy Passive Perception. If creatures are hiding, compare their Stealth vs. party's Passive Perception.</p>`
+    },
+    {
+      title: 'Travel Times Between Locations',
+      body: `<table>
+        <tr><th>From</th><th>To</th><th>Days (Normal)</th></tr>
+        <tr><td>Velkynvelve</td><td>Sloobludop</td><td>8 days</td></tr>
+        <tr><td>Velkynvelve</td><td>Gracklstugh</td><td>28 days</td></tr>
+        <tr><td>Velkynvelve</td><td>Neverlight Grove</td><td>16 days</td></tr>
+        <tr><td>Velkynvelve</td><td>Blingdenstone</td><td>30 days</td></tr>
+        <tr><td>Sloobludop</td><td>Gracklstugh</td><td>20 days</td></tr>
+        <tr><td>Sloobludop</td><td>Neverlight Grove</td><td>8 days</td></tr>
+        <tr><td>Gracklstugh</td><td>Neverlight Grove</td><td>12 days</td></tr>
+        <tr><td>Gracklstugh</td><td>Blingdenstone</td><td>20 days</td></tr>
+        <tr><td>Neverlight Grove</td><td>Blingdenstone</td><td>16 days</td></tr>
+      </table>
+      <p style="margin-top:4px;font-size:.85rem">Fast pace = 75% of listed days. Slow pace = 150% of listed days. Getting lost adds 1d6 hours per failed check.</p>`
+    },
+    {
+      title: 'Darklake Travel',
+      body: `<ul>
+        <li><b>Rowing:</b> 1.5 mph. Rowing 8+ hours = forced march (Con saves vs. exhaustion).</li>
+        <li><b>Floating/drifting:</b> 1 mph. No exhaustion risk but slower and harder to navigate.</li>
+        <li><b>Swimming:</b> Encounter check every HOUR. DC 10 Constitution/hour or gain exhaustion level.</li>
+        <li><b>Boat Types:</b> Kuo-toa keelboat (holds 6-8 Medium), Zurkhwood raft (holds 4 Medium, harder to steer).</li>
+        <li><b>Navigation:</b> DC 16 Survival without a guide. Shuushar can guide near Sloobludop (no check needed). Without guide or map, party is likely to get lost.</li>
+        <li><b>Encounters:</b> Check every 4 hours of travel. Use Darklake tables (d10 terrain, d12 creatures).</li>
+      </ul>`
+    },
+    {
+      title: 'Sloobludop Features',
+      body: `<ul>
+        <li><b>Darkness:</b> No light sources throughout the settlement. Everything in total darkness.</li>
+        <li><b>Bridges:</b> Rickety bridges and platforms. Roll d6 for each crossing at normal speed; on a 1, the bridge breaks or flips.</li>
+        <li><b>Language:</b> Kuo-toa speak only Undercommon. Need Stool (rapport spores) or Shuushar to translate.</li>
+        <li><b>Behavior:</b> Kuo-toa move in darting, unpredictable patterns. Walk in circles. Never blink. 25% are sleepwalking at any given time.</li>
+        <li><b>Sense Invisible:</b> Kuo-toa can sense invisible creatures within 30 ft. Stealth checks against them have no advantage from invisibility.</li>
+      </ul>`
+    },
+    {
+      title: 'Scavenged Possessions (Chapter 1)',
+      body: `<p>Each prisoner rolls: <b>d20 + days imprisoned (1d10)</b></p>
+      <table>
+        <tr><th>Roll</th><th>Item Found</th></tr>
+        <tr><td>2-9</td><td>Nothing useful</td></tr>
+        <tr><td>10-12</td><td>A gold coin (1 gp)</td></tr>
+        <tr><td>13-15</td><td>A living spider (harmless, but creepy)</td></tr>
+        <tr><td>16-18</td><td>5 feet of silk rope</td></tr>
+        <tr><td>19-21</td><td>A carnelian gemstone (10 gp)</td></tr>
+        <tr><td>22-24</td><td>An iron bar (can be used as a club)</td></tr>
+        <tr><td>25-27</td><td>A flint shard (can be used as a dagger)</td></tr>
+        <tr><td>28-30</td><td>A crossbow bolt coated with drow poison (DC 13 Con or unconscious 1 hr)</td></tr>
+      </table>`
+    },
+    {
+      title: 'Key DCs Cheat Sheet',
+      body: `<table>
+        <tr><th>Action</th><th>DC</th><th>Notes</th></tr>
+        <tr><td>Slip manacles</td><td>20 Dex</td><td>Or pick lock DC 15 thieves' tools</td></tr>
+        <tr><td>Break manacles</td><td>20 Str</td><td>Manacles have 15 HP</td></tr>
+        <tr><td>Break iron collar</td><td>20 Str</td><td>Collars have 12 HP</td></tr>
+        <tr><td>Pick slave pen lock</td><td>20 Dex</td><td>Area 11 - requires thieves' tools</td></tr>
+        <tr><td>Navigate</td><td>10 Survival</td><td>Slow +5, Fast -5</td></tr>
+        <tr><td>Forage</td><td>15 Survival</td><td>Slow = DC 10. Success = 1d6+WIS lbs</td></tr>
+        <tr><td>Cover trail</td><td>16 Survival</td><td>Pursuit -1 on success</td></tr>
+        <tr><td>Climb cliff</td><td>15 Athletics</td><td>Cliff and Ladder terrain</td></tr>
+        <tr><td>Detect gas leak</td><td>14 Perc (passive)</td><td>Undetected = DC 12 Con poison</td></tr>
+        <tr><td>Cross high ledge</td><td>10 Dex</td><td>Roped together = advantage</td></tr>
+        <tr><td>Identify fungi</td><td>15 Nature</td><td>Fail by 5+ while tasting = risk</td></tr>
+        <tr><td>Animal Handling (crawler)</td><td>13</td><td>Mount domesticated carrion crawler</td></tr>
+        <tr><td>Steal keelboat</td><td>16 Stealth</td><td>Sloobludop docks, kuo-toa sense invisible</td></tr>
+        <tr><td>Through kuo-toa netting</td><td>15 Acrobatics</td><td>Fail = 1d8 piercing + restrained (DC 12 Str)</td></tr>
+        <tr><td>Break gut cords</td><td>17 Str</td><td>Cords have 2 HP</td></tr>
+        <tr><td>Demogorgon madness save</td><td>13 Cha</td><td>Fail = +1 madness level</td></tr>
+        <tr><td>Detect waterfall (Darklake)</td><td>12 Perc (passive)</td><td>Failure = DC 14 group Athletics to steer away</td></tr>
+        <tr><td>Spot stone teeth</td><td>13 Perception</td><td>Then DC 12 group Dex to navigate</td></tr>
+      </table>`
+    }
+  ];
+
+  let html = '';
+  sections.forEach(sec => {
+    html += `<details><summary>${sec.title}</summary><div class="detail-body">${sec.body}</div></details>`;
+  });
+  document.getElementById('reference-content').innerHTML = html;
+}
+
+// ======================== NOTES ========================
+function renderSessionSelect() {
+  const sel = document.getElementById('session-select');
+  sel.innerHTML = '';
+  for (let i = 1; i <= 20; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `Session ${i}`;
+    sel.appendChild(opt);
+  }
+}
+
+function loadSessionNotes() {
+  const session = document.getElementById('session-select').value;
+  const data = S.sessionNotes[session] || {text:'', ts:''};
+  document.getElementById('notes-area').value = data.text || '';
+  document.getElementById('notes-timestamp').textContent = data.ts ? `Last edited: ${data.ts}` : '';
+}
+
+function saveSessionNotes() {
+  const session = document.getElementById('session-select').value;
+  const text = document.getElementById('notes-area').value;
+  S.sessionNotes[session] = {text, ts: new Date().toLocaleString()};
+  document.getElementById('notes-timestamp').textContent = `Last edited: ${S.sessionNotes[session].ts}`;
+  saveState();
+}
+
+function exportAllNotes() {
+  let out = 'OUT OF THE ABYSS - SESSION NOTES EXPORT\n' + '='.repeat(50) + '\n\n';
+  for (let i = 1; i <= 20; i++) {
+    const data = S.sessionNotes[i];
+    if (data && data.text) {
+      out += `--- Session ${i} (${data.ts || 'no timestamp'}) ---\n${data.text}\n\n`;
+    }
+  }
+  const blob = new Blob([out], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'oota-session-notes.txt';
+  a.click();
+}
+
+// ======================== IMPORT / EXPORT / RESET ========================
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'oota-companion-backup.json';
+  a.click();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      S = {...defaultState(), ...JSON.parse(e.target.result)};
+      saveState();
+      initApp();
+      alert('Data imported successfully!');
+    } catch(err) { alert('Error importing: ' + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetAllData() {
+  if (!confirm('Are you sure? This will erase ALL saved data.')) return;
+  if (!confirm('REALLY sure? This cannot be undone.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  S = defaultState();
+  saveState();
+  initApp();
+}
+
+// ======================== TAB SWITCHING ========================
+document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Re-render tab content
+    const tab = btn.dataset.tab;
+    if (tab === 'run') { renderDailyChecklist(); }
+    else if (tab === 'chapter') { renderChapterGuide(); }
+    else if (tab === 'npcs') { renderNPCs('party'); }
+    else if (tab === 'trackers') { renderPursuitTracker(); renderRationsTracker(); renderMarchOrder(); renderConditionTracker(); renderInitiativeTracker(); }
+    else if (tab === 'reference') { renderReference(); }
+    else if (tab === 'notes') { loadSessionNotes(); }
+  });
+});
+
+// ======================== INIT ========================
+function initApp() {
+  loadState();
+  updateStatusBar();
+  renderDailyChecklist();
+  renderSessionSelect();
+  // Load dice history
+  if (S.diceHistory.length) {
+    document.getElementById('dice-history').textContent = 'History: ' + S.diceHistory.join(', ');
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
